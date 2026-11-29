@@ -1,0 +1,33 @@
+name: Build HTML Game
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify HTML and inline JS
+        run: |
+          test -s index.html
+          node -e 'const fs=require("fs");const h=fs.readFileSync("index.html","utf8");if(!/^<!DOCTYPE html>/i.test(h))throw Error("missing doctype");const m=h.match(/<script>([\s\S]*)<\/script>/);if(!m)throw Error("missing script");new Function(m[1]);console.log("index.html OK - inline JS syntax valid")'
+
+      - name: Build site
+        run: mkdir -p _site && cp index.html _site/index.html
+
+      - name: Upload built game
+        uses: actions/upload-artifact@v4
+        with:
+          name: draft-duel-html
+          path: _site
+          if-no-files-found: error
