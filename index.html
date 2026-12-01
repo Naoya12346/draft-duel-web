@@ -313,10 +313,6 @@ select,input[type=number]{color:#fff;font-family:inherit}
 .rcx:before{content:"";position:absolute;inset:12%;border-radius:50%;background:var(--g);filter:blur(24px);opacity:.28;z-index:-1;animation:rcPulse 2.8s ease-in-out infinite}
 #a>div.ns .rcx{animation:none}
 @keyframes barIn{from{transform:scaleX(0)}}
-/* native-style back button */
-.nav-back{position:fixed;z-index:60;left:calc(7px + env(safe-area-inset-left,0px));top:calc(7px + env(safe-area-inset-top,0px));width:38px;height:38px;border-radius:12px;border:1px solid rgba(148,163,184,.38);background:rgba(2,6,23,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#facc15;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 14px rgba(0,0,0,.5);transition:transform .12s,border-color .2s,background .2s}
-.nav-back:active{transform:scale(.92);background:rgba(30,41,59,.92)}
-body[data-scr="home"] .nav-back{display:none}
 .mdl{position:fixed;inset:0;z-index:80;background:rgba(2,6,23,.86);display:flex;align-items:center;justify-content:center;padding:16px;animation:popIn .22s}
 .mdc{width:100%;max-width:420px;max-height:90dvh;overflow:auto;border-radius:24px;padding:18px;animation:cardUp .4s var(--spring)}
 .rcx{filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
@@ -1039,6 +1035,11 @@ body[data-scr="fpage"] .dd-sticky-head,body[data-scr="modes"] .dd-sticky-head{ma
 .pitch .pbox.bot:after{bottom:100%;margin-bottom:-2px;border-bottom:0;border-radius:50% 50% 0 0 / 100% 100% 0 0}
 /* formation rows sit like real positions: attackers at the box edge, GK inside the box */
 .draft-screen #pitchwrap .pitch{padding:var(--pt,14px) 0 var(--pb,6px)}
+
+/* ---------- sharper, truer player photos ---------- */
+.hx-face{image-rendering:auto;backface-visibility:hidden}
+.sk-pic .hx-face{mix-blend-mode:normal;object-position:50% 16%;filter:contrast(1.06) saturate(1.12) brightness(1.03);
+  -webkit-mask-image:linear-gradient(#000 80%,transparent 100%);mask-image:linear-gradient(#000 80%,transparent 100%)}
 </style></head><body><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="fsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs></svg><div class="hx-bg"><i class="orb a"></i><i class="orb b"></i><i class="hx-beam" style="left:-8%;--r:-17deg;--c:rgba(250,204,21,.4)"></i><i class="hx-beam" style="left:calc(50% - 75px);--r:0deg;--c:rgba(255,255,255,.28)"></i><i class="hx-beam" style="right:-8%;--r:17deg;--c:rgba(96,165,250,.45)"></i><div class="hx-pitch"></div><i class="hx-pt" style="left:11%;width:2px;height:2px;animation-delay:0.0s;animation-duration:7s"></i><i class="hx-pt" style="left:48%;width:3px;height:3px;animation-delay:0.9s;animation-duration:8s"></i><i class="hx-pt" style="left:85%;width:4px;height:4px;animation-delay:1.8s;animation-duration:9s"></i><i class="hx-pt" style="left:22%;width:2px;height:2px;animation-delay:2.7s;animation-duration:10s"></i><i class="hx-pt" style="left:59%;width:3px;height:3px;animation-delay:3.6s;animation-duration:11s"></i><i class="hx-pt" style="left:96%;width:4px;height:4px;animation-delay:4.5s;animation-duration:7s"></i><i class="hx-pt" style="left:33%;width:2px;height:2px;animation-delay:5.4s;animation-duration:8s"></i><i class="hx-pt" style="left:70%;width:3px;height:3px;animation-delay:6.3s;animation-duration:9s"></i><i class="hx-pt" style="left:7%;width:4px;height:4px;animation-delay:7.2s;animation-duration:10s"></i><i class="hx-pt" style="left:44%;width:2px;height:2px;animation-delay:8.1s;animation-duration:11s"></i><i class="hx-pt" style="left:81%;width:3px;height:3px;animation-delay:9.0s;animation-duration:7s"></i><i class="hx-pt" style="left:18%;width:4px;height:4px;animation-delay:9.9s;animation-duration:8s"></i><i class="hx-pt" style="left:55%;width:2px;height:2px;animation-delay:10.8s;animation-duration:9s"></i><i class="hx-pt" style="left:92%;width:3px;height:3px;animation-delay:11.7s;animation-duration:10s"></i><div class="hx-vig"></div></div><div id="a"></div>
 
 <script>
@@ -1164,14 +1165,6 @@ const app=h=>{
  const y=scrollY;
  a.innerHTML='<div class="dd-appwrap">'+h+'</div>';
  if(y)scrollTo(0,y);
- try{
-   const old=$('navBack');if(old)old.remove();
-   if(SCR!=='home'){
-     const b=document.createElement('button');b.id='navBack';b.className='nav-back';b.setAttribute('aria-label','Back');b.setAttribute('title','Back');
-     b.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-     b.onclick=navBack;document.body.appendChild(b);
-   }
- }catch(e){}
  try{applySkin()}catch(e){}
  try{if(SET.fps)fpsLoop()}catch(e){}
 };
@@ -1196,62 +1189,37 @@ function toast(m){
   document.body.appendChild(d);
   setTimeout(()=>{d.style.transition='opacity .2s';d.style.opacity='0';setTimeout(()=>d.remove(),220)},1700);
 }
-let CURSCR='home',NAVST=[];
-function navPush(s,state){
-  CURSCR=s;
-  if(navPush.last===s){if(state&&NAVST.length)NAVST[NAVST.length-1].state=state;return}
-  if(navPush.last)NAVST.push({scr:navPush.last,state:navPush.lastState||{}});
-  navPush.last=s;navPush.lastState=state||{};
-  try{history.pushState({scr:s},'')}catch(e){}
+let CURSCR='home';
+function navPush(s){CURSCR=s;if(navPush.last===s)return;navPush.last=s;try{history.pushState({scr:s},'')}catch(e){}}
+let _exitT=0;
+function exitApp(){
+  try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&A.exitApp){A.exitApp();return}}catch(e){}
+  try{if(navigator.app&&navigator.app.exitApp){navigator.app.exitApp();return}}catch(e){}
+  window.__exiting=true;try{window.close()}catch(e){}
 }
-function navRoute(s,state){
-  state=state||{};
-  switch(s){
-    case 'home': home(); break;
-    case 'modes': modes(); break;
-    case 'teams': teams(state.m||(st.mode=='A'?'ALL':st.mode)); break;
-    case 'fpage': if(state.p!==undefined&&state.p!==null)st.p=state.p; fpage(); break;
-    case 'settings': settings(); break;
-    case 'aucSetup': aucSetup(); break;
-    case 'auction': if(g&&g.au)aucView(); else aucSetup(); break;
-    case 'eraPick': eraPick(); break;
-    case 'ach': openAch(); break;
-    case 'history': openHistory(); break;
-    case 'admin': admin(state.tab); break;
-    case 'loginView': loginView(); break;
-    case 'match': if(g)render(); else fpage(); break;
-    case 'result':
-    case 'seriesFinal':
-    case 'bo3Swap': if(g)result(); else home(); break;
-    case 'pen': if(g&&g.lastMatch)viewStats(); else if(g)result(); else home(); break;
-    default: home();
+/* returns 0 when the page is already at the first history entry (next system back leaves the app) */
+function handleBack(){
+  try{const mm=document.querySelector('.mdl');if(mm){mdx();return 1}}catch(e){}
+  try{const sh=document.getElementById('sh');if(sh&&g&&g.sh){tg(0);return 1}}catch(e){}
+  const S=CURSCR;
+  if(S==='home'){
+    const now=Date.now();
+    if(now-_exitT<2000){exitApp();return 0}
+    _exitT=now;try{toast('Press back again to exit')}catch(e){}
+    return 0;
   }
+  if(S==='fpage'&&typeof st!=='undefined'&&st.p===1){st.p=0;fpage();return 1}
+  if(S==='admin'||S==='loginView'){settings();return 1}
+  if(S==='match'||S==='pen'){askC('Leave the match and go home?',home);return 1}
+  home();return 1;   /* every other screen (auction, modes, teams, settings, result...) goes straight back to home */
 }
-function navBack(){
-  try{const mm=document.querySelector('.mdl');if(mm){mdx();return}}catch(e){}
-  try{const sh=document.getElementById('sh');if(sh&&g&&g.sh){tg(0);return}}catch(e){}
-  if(CURSCR==='home'){
-    try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&A.exitApp)A.exitApp()}catch(e){}
-    return;
-  }
-  const prev=NAVST.pop();
-  if(!prev){home();return}
-  const target=prev.scr||'home';
-  if(['match','result','seriesFinal','bo3Swap','pen'].includes(CURSCR)&&!['match','result','seriesFinal','bo3Swap','pen'].includes(target)){
-    let y=true;try{y=confirm('Leave this match and go back?')}catch(e){}
-    if(!y){NAVST.push(prev);return}
-  }
-  if(CURSCR==='auction'&&target!=='auction'&&target!=='aucSetup'){
-    let y=true;try{y=confirm('Leave the auction and go back?')}catch(e){}
-    if(!y){NAVST.push(prev);return}
-  }
-  navPush.last=target;navPush.lastState=prev.state||{};CURSCR=target;
-  try{history.replaceState({scr:target},'')}catch(e){}
-  navRoute(target,prev.state);
-}
-function handleBack(){navBack()}
-window.addEventListener('popstate',()=>{handleBack()});
-try{history.replaceState({scr:'home'},'')}catch(e){}
+window.addEventListener('popstate',()=>{
+  if(window.__exiting)return;
+  const keep=handleBack();
+  if(keep!==0){try{history.pushState({scr:CURSCR},'')}catch(e){}}
+  else setTimeout(()=>{if(CURSCR==='home'&&!window.__exiting){try{history.pushState({scr:'home'},'')}catch(e){}}},2100);
+});
+try{history.replaceState({scr:'home'},'');history.pushState({scr:'home'},'')}catch(e){}
 document.addEventListener('DOMContentLoaded',()=>{try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&A.addListener)A.addListener('backButton',()=>handleBack())}catch(e){}});
 function share(){
   try{
@@ -1282,7 +1250,7 @@ const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerC
 let FC={};try{FC=JSON.parse(localStorage.getItem('dd_faces')||'{}')}catch(e){}
 const fk=x=>x.n+'|'+x.c+'|'+x.y;
 const nkey=x=>'N|'+norm(x.n).replace(/[^a-z]/g,'');
-const WK='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=360&redirects=1';
+const WK='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&redirects=1';
 async function wj(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);try{return await (await fetch(u,{signal:c.signal})).json()}finally{clearTimeout(t)}}
 async function findFace(x){
  const o=FO[x.n+'|'+x.c]||FO[x.n];
@@ -1293,7 +1261,7 @@ async function findFace(x){
  const m=ps.find(p=>norm(p.title).includes(sn));
  return m&&m.thumbnail?m.thumbnail.source:null}
 function faceLoad(x){const k=fk(x);
-  const put=u=>document.querySelectorAll('img.hx-face').forEach(im=>{if(im.dataset.k!==k)return;im.onload=()=>{im.style.display='block';const q=im.parentNode.querySelector('.hx-sil');if(q)q.style.display='none'};im.src=u});
+  const put=u=>document.querySelectorAll('img.hx-face').forEach(im=>{if(im.dataset.k!==k)return;im.onload=()=>{im.style.display='block';const q=im.parentNode.querySelector('.hx-sil');if(q)q.style.display='none'};{const hi=u.replace(/\/\d+px-/,'/500px-');im.decoding='async';if(hi!==u){im.onerror=()=>{im.onerror=null;im.src=u}}im.src=hi}});
   const nk=nkey(x);if(FC[nk]){put(FC[nk]);return}
   if(k in FC){if(FC[k])put(FC[k]);return}
   if(!navigator.onLine)return;
@@ -1606,7 +1574,6 @@ const ic=(k,z)=>{const P={F:'<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',L:'<path d=
 const ball=z=>`<svg width="${z}" height="${z}" viewBox="0 0 100 100"><defs><clipPath id="bc"><circle cx="50" cy="50" r="47"/></clipPath></defs><circle cx="50" cy="50" r="47" fill="#fff" stroke="#0b1020" stroke-width="3"/><g clip-path="url(#bc)" fill="#0b1020" stroke="#0b1020" stroke-width="3" stroke-linejoin="round"><polygon points="50,34 65.2,45 59.4,63 40.6,63 34.8,45"/><path fill="none" d="M50 34V16M65.2 45L82.3 39.5M59.4 63L70 77.5M40.6 63L30 77.5M34.8 45L17.7 39.5M50 16L77.6 12M50 16L22.4 12M82.3 39.5L77.6 12M82.3 39.5L94.7 64.5M70 77.5L94.7 64.5M70 77.5L50 97M30 77.5L50 97M30 77.5L5.3 64.5M17.7 39.5L5.3 64.5M17.7 39.5L22.4 12"/><circle cx="77.6" cy="12" r="9"/><circle cx="94.7" cy="64.5" r="9"/><circle cx="50" cy="97" r="9"/><circle cx="5.3" cy="64.5" r="9"/><circle cx="22.4" cy="12" r="9"/></g></svg>`;
 const SHN={ALL:'CLASSIC',N:'NATIONAL',C:'CLUB',W:'CHAMPS'};
 function home(){
-  navPush('home');
   CURSCR='home';
   const x=mc(),lv=1+Math.floor(x/3),pr=Math.round((x%3)/3*100);
   const prof=profLoad(),d=dailyInfo(),h2h=ld('dd_h2h','{"p1":0,"p2":0,"d":0}');
@@ -1668,7 +1635,7 @@ function modes(){
   </div>`);
 }
 function teams(m){
-  m=m||(st.mode=='A'?'ALL':st.mode);scrollTo(0,0);navPush('teams',{m:m});
+  m=m||(st.mode=='A'?'ALL':st.mode);scrollTo(0,0);navPush('teams');
   const L=pool(m).slice().sort((a,b)=>a.n.localeCompare(b.n)||a.y-b.y);
   const nmv=MODES[m]?MODES[m].name:(MD[m]?MD[m][0]:'TEAMS');
   app(`<div class="dd-screen">
@@ -1680,7 +1647,7 @@ function teams(m){
 function fpage(){
   if(st.mode=='A'){st.f=['4-3-3','4-3-3'];return go()}
   const p=st.p;
-  scrollTo(0,0);navPush('fpage',{p:st.p});
+  scrollTo(0,0);navPush('fpage');
   app(`<div class="dd-screen">
     <div class="dd-sticky-head flex items-center justify-between mb-2">
       <div class="w-10"></div>
@@ -1999,9 +1966,9 @@ function showStats(i){const x=SR[i];if(!x)return;const pr=(g.pr||{})[x.id];
  mdl(`<div class="mx-auto mb-3" style="width:${CM[x.id]?200:150}px">${lotCard(x)}</div><div class="text-center text-3xl font-black italic">${ev(x.n.toUpperCase())}</div><div class="text-center text-base font-bold text-slate-400 mb-3">${x.p} • ${x.o} OVR${x.tn?' • '+ev(x.tn):''} ${x.y||''}${pr?' • PAID '+pr+'M':''}</div>${stats(x).map(([l,v],k)=>`<div class="flex items-center gap-2 mb-1.5"><span class="w-10 text-sm font-black text-slate-400">${l}</span><div class="flex-1 h-2.5 rounded bg-slate-800 overflow-hidden"><div class="h-full rounded" style="width:${v}%;background:linear-gradient(90deg,#22d3ee,#facc15);transform-origin:left;animation:barIn .7s ${k*.07}s var(--out) backwards"></div></div><b class="w-8 text-right text-xl">${v}</b></div>`).join('')}<button class="abt w-full py-2 text-xl mt-3" onclick="mdx()">CLOSE</button>`)}
 function P(id){for(const q of DB){const x=q.pl.find(p=>p.id==id);if(x)return{x,tn:q.n}}}
 const pform=()=>`<div class="grid grid-cols-2 gap-2"><input id="nn" class="${ADI} col-span-2" placeholder="Player name"><select id="np" class="${ADI}">${POSL.map(q=>`<option>${q}</option>`).join('')}</select><input id="no" type="number" class="${ADI}" placeholder="OVR 40-99"><select id="nc2" class="${ADI}">${Object.keys(FLG).map(q=>`<option>${q}</option>`).join('')}</select><input id="ny" type="number" class="${ADI}" placeholder="Year"><input id="nt" class="${ADI} col-span-2" placeholder="Team name (e.g. Brazil)"></div>`;
-function loginView(){scrollTo(0,0);navPush('loginView');app(`<div class="px-5 pt-16 text-center"><div class="text-5xl font-black italic">ADMIN</div><div class="text-lg font-bold text-slate-400 mb-6">Please log in</div><div class="rounded-3xl glass-panel p-5 text-left"><input id="au" class="${ADI}" placeholder="Username" autocomplete="off" autocapitalize="none"><input id="ap" type="password" class="${ADI} mt-3" placeholder="Password" onkeydown="if(event.key=='Enter')doLogin()"><button class="gbtn w-full py-3 text-3xl mt-4" onclick="doLogin()">LOGIN</button><button class="abt w-full py-2 text-lg mt-3" onclick="settings()">BACK</button></div></div>`)}
+function loginView(){scrollTo(0,0);app(`<div class="px-5 pt-16 text-center"><div class="text-5xl font-black italic">ADMIN</div><div class="text-lg font-bold text-slate-400 mb-6">Please log in</div><div class="rounded-3xl glass-panel p-5 text-left"><input id="au" class="${ADI}" placeholder="Username" autocomplete="off" autocapitalize="none"><input id="ap" type="password" class="${ADI} mt-3" placeholder="Password" onkeydown="if(event.key=='Enter')doLogin()"><button class="gbtn w-full py-3 text-3xl mt-4" onclick="doLogin()">LOGIN</button><button class="abt w-full py-2 text-lg mt-3" onclick="settings()">BACK</button></div></div>`)}
 function doLogin(){if(hh($('au').value.trim().toLowerCase()+':'+$('ap').value)==HASH){ADM=true;toast('Welcome admin ✓');admin()}else{toast('Wrong username or password');$('ap').parentNode.animate([{transform:'none'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(-6px)'},{transform:'none'}],{duration:350})}}
-function admin(t){if(!ADM)return loginView();if(t)AT=t;scrollTo(0,0);navPush('admin',{tab:t||AT});
+function admin(t){if(!ADM)return loginView();if(t)AT=t;scrollTo(0,0);
  app(`<div class="px-4 pt-6 pb-10"><div class="flex items-center justify-between mb-3"><div class="w-10"></div><div class="text-3xl font-extrabold italic">ADMIN</div><button class="w-10 h-10 rounded-xl border border-slate-600 bg-slate-800/50 flex items-center justify-center" onclick="settings()">${ic('Q',20)}</button></div><div class="flex gap-1.5 mb-3 bg-slate-900/80 p-1.5 rounded-2xl border border-slate-700">${[['cards','CARDS'],['players','PLAYERS'],['add','ADD'],['tools','TOOLS']].map(([k,l])=>`<button class="flex-1 rounded-xl py-2 text-lg font-black ${AT==k?'bg-yellow-400 text-black':'text-slate-400'}" onclick="admin('${k}')">${l}</button>`).join('')}</div><div id="ab"></div></div>`);
  ({cards:tCards,players:tPlayers,add:tAdd,tools:tTools})[AT]()}
 function togCSkin(k){if(!CSKINS.some(m=>m[0]==k))return;CSKIN=k;try{localStorage.setItem('dd_cskin',CSKIN)}catch(e){}toast('Card design: '+CSKINS.find(m=>m[0]==CSKIN)[1]);if($('csk'))csList()}
@@ -2586,7 +2553,7 @@ home();
       var rh=Math.max(46,Math.min(72,Math.round(vh*0.074)));
       document.documentElement.style.setProperty('--rh',rh+'px');
       document.querySelectorAll('.hx-hero').forEach(function(h){
-        var z=Math.max(.5,Math.min(1.3,(h.clientHeight-8)/222));
+        var z=Math.max(.5,Math.min(.84,(h.clientHeight-8)/222));
         h.style.setProperty('--hz',z.toFixed(3));
       });
       document.querySelectorAll('.pitch').forEach(function(p){
