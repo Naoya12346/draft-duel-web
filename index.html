@@ -1047,6 +1047,16 @@ body[data-scr="fpage"] .dd-sticky-head,body[data-scr="modes"] .dd-sticky-head{ma
 .hx-rt,.hx-fg{z-index:3}
 .hx-rt b,.hx-rt small,.sk-ovr,.sk-pos{text-shadow:0 1px 2px rgba(255,255,255,.45),0 0 1px rgba(255,255,255,.6)}
 .hx-sil{margin-left:-30px}
+/* ---------- player photo system ---------- */
+#phchip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;z-index:60;display:none;padding:3px 9px;border-radius:99px;
+  background:rgba(2,6,23,.72);border:1px solid rgba(250,204,21,.45);color:#fde68a;font:800 11px/1.3 'Barlow Condensed',sans-serif;letter-spacing:.08em;pointer-events:none}
+.hx-sil.ph-wait{animation:phShim 1.1s ease-in-out infinite}
+@keyframes phShim{0%,100%{opacity:.45}50%{opacity:.95}}
+.rv-row{display:flex;gap:10px;align-items:flex-start;padding:8px;margin-bottom:6px;border-radius:12px;background:rgba(15,23,42,.7);border:1px solid rgba(148,163,184,.25)}
+.rv-row img{width:54px;height:60px;object-fit:cover;border-radius:8px;flex:none;background:#0b1220}
+.rv-c{flex:1;min-width:0}.rv-n{font-weight:800;word-break:break-word}.rv-w{font-size:.72rem;color:#94a3b8;font-weight:700}
+.rv-s{width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;background:#0f172a;border:1px solid #475569;color:#e2e8f0;font-weight:700}
+@media (prefers-reduced-motion:reduce){.hx-sil.ph-wait{animation:none}}
 </style><link rel="preconnect" href="https://upload.wikimedia.org" crossorigin><link rel="preconnect" href="https://en.wikipedia.org" crossorigin></head><body><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="fsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs></svg><div class="hx-bg"><i class="orb a"></i><i class="orb b"></i><i class="hx-beam" style="left:-8%;--r:-17deg;--c:rgba(250,204,21,.4)"></i><i class="hx-beam" style="left:calc(50% - 75px);--r:0deg;--c:rgba(255,255,255,.28)"></i><i class="hx-beam" style="right:-8%;--r:17deg;--c:rgba(96,165,250,.45)"></i><div class="hx-pitch"></div><i class="hx-pt" style="left:11%;width:2px;height:2px;animation-delay:0.0s;animation-duration:7s"></i><i class="hx-pt" style="left:48%;width:3px;height:3px;animation-delay:0.9s;animation-duration:8s"></i><i class="hx-pt" style="left:85%;width:4px;height:4px;animation-delay:1.8s;animation-duration:9s"></i><i class="hx-pt" style="left:22%;width:2px;height:2px;animation-delay:2.7s;animation-duration:10s"></i><i class="hx-pt" style="left:59%;width:3px;height:3px;animation-delay:3.6s;animation-duration:11s"></i><i class="hx-pt" style="left:96%;width:4px;height:4px;animation-delay:4.5s;animation-duration:7s"></i><i class="hx-pt" style="left:33%;width:2px;height:2px;animation-delay:5.4s;animation-duration:8s"></i><i class="hx-pt" style="left:70%;width:3px;height:3px;animation-delay:6.3s;animation-duration:9s"></i><i class="hx-pt" style="left:7%;width:4px;height:4px;animation-delay:7.2s;animation-duration:10s"></i><i class="hx-pt" style="left:44%;width:2px;height:2px;animation-delay:8.1s;animation-duration:11s"></i><i class="hx-pt" style="left:81%;width:3px;height:3px;animation-delay:9.0s;animation-duration:7s"></i><i class="hx-pt" style="left:18%;width:4px;height:4px;animation-delay:9.9s;animation-duration:8s"></i><i class="hx-pt" style="left:55%;width:2px;height:2px;animation-delay:10.8s;animation-duration:9s"></i><i class="hx-pt" style="left:92%;width:3px;height:3px;animation-delay:11.7s;animation-duration:10s"></i><div class="hx-vig"></div></div><div id="a"></div>
 
 <script>
@@ -1257,48 +1267,54 @@ const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerC
 let FC={};try{FC=JSON.parse(localStorage.getItem('dd_faces')||'{}')}catch(e){}
 const fk=x=>x.n+'|'+x.c+'|'+x.y;
 const nkey=x=>'N|'+norm(x.n).replace(/[^a-z]/g,'');
-/* ===== FACE PIPELINE v3 =====
-   find the best photo -> detect the face -> crop a head-and-shoulders portrait -> cache everything.
-   - FaceDetector API when the browser has it, otherwise a skin-tone blob detector (works offline on any phone)
-   - if the lead photo has no usable face (trophy lift, wide shot) other photos of the same page are tried
-   - results (photo + face box) are cached, and a background warm-up preloads the auction pool          */
-(function(){try{if(localStorage.getItem('dd_faces_v')!=='3'){for(const k in FC){if(!String(FC[k]).startsWith('data:'))delete FC[k]}localStorage.setItem('dd_faces',JSON.stringify(FC));localStorage.setItem('dd_faces_v','3')}}catch(e){}})();
-let FBX={};try{FBX=JSON.parse(localStorage.getItem('dd_fbox')||'{}')}catch(e){}
-let _fbt=0;const saveFBX=()=>{clearTimeout(_fbt);_fbt=setTimeout(()=>{try{const k=Object.keys(FBX);if(k.length>600)k.slice(0,k.length-600).forEach(q=>delete FBX[q]);localStorage.setItem('dd_fbox',JSON.stringify(FBX))}catch(e){}},400)};
-const WA='https://en.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&action=query';
-const WK=WA+'&prop=pageimages&piprop=thumbnail|name&pithumbsize=720';
-async function wj(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{return await (await fetch(u,{signal:c.signal})).json()}finally{clearTimeout(t)}}
-const fpages=j=>Object.values(((j||{}).query||{}).pages||{});
-const fpick=p=>p&&p.thumbnail?{u:p.thumbnail.source,t:p.title,pi:p.pageimage||''}:null;
-async function fLead(x){
- const o=FO[x.n+'|'+x.c]||FO[x.n];
- if(o){const r=fpick(fpages(await wj(WK+'&titles='+encodeURIComponent(o)))[0]);if(r)return r}
- const sn=norm(x.n.split(' ').pop());
- const j=await wj(WK+'&generator=search&gsrnamespace=0&gsrlimit=5&gsrsearch='+encodeURIComponent(x.n+' '+(x.tn||'')+' footballer'));
- const ps=fpages(j).sort((a,b)=>a.index-b.index);
- return fpick(ps.find(p=>norm(p.title).includes(sn)))}
-/* other photos on the same Wikipedia page (jpg only, no logos/flags/kits) */
-async function fAlts(r,x){
- const p=fpages(await wj(WA+'&prop=images&imlimit=40&titles='+encodeURIComponent(r.t)))[0];if(!p)return [];
- const sn=norm(x.n.split(' ').pop()).replace(/[^a-z]/g,'');
- let nm=(p.images||[]).map(i=>i.title).filter(n=>/\.jpe?g$/i.test(n)&&!/logo|flag|crest|badge|signature|autograph|map|stadium|kit|shirt|icon|commons|wikidata|trophy|cup|poster|team/i.test(n)&&n.replace('File:','').replace(/ /g,'_')!==String(r.pi).replace(/ /g,'_'));
- nm.sort((a,b)=>(norm(b).includes(sn)?1:0)-(norm(a).includes(sn)?1:0));nm=nm.slice(0,4);if(!nm.length)return [];
- const j2=await wj(WA+'&prop=imageinfo&iiprop=url&iiurlwidth=720&titles='+encodeURIComponent(nm.join('|')));
- return fpages(j2).map(q=>q.imageinfo&&q.imageinfo[0]&&q.imageinfo[0].thumburl).filter(Boolean)}
+/* ===================================================================
+   PLAYER PHOTO SYSTEM v4
+   sources (in priority order)
+     1. USER  - photos you import / assign yourself (always win)
+     2. PACK  - your own portraits/cutouts hosted next to the game: faces/index.json + faces/<file>
+     3. AUTO  - Wikipedia/Commons photo, accepted ONLY when identity checks pass and the licence is free
+   everything is processed once into a face-centred portrait and stored in IndexedDB (permanent, offline).
+   nothing is ever assigned on a guess: unclear matches go to a review list / manual mapping.
+   =================================================================== */
+const PH=(()=>{
+const SLUG=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const TOK=s=>norm(s).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+const PX={'Trezeguet|eg':1,'Moore|au':1};                       /* same surname, different people */
+const FOT=x=>FO[x.n+'|'+x.c]||FO[x.n]||null;
+const pidOf=x=>{const o=FOT(x);return o?'w-'+SLUG(o):(PX[x.n+'|'+x.c]?'n-'+SLUG(x.n)+'-'+x.c:'n-'+SLUG(x.n))};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let MAP={};try{MAP=JSON.parse(lsGet('dd_ph_map','{}'))||{}}catch(e){}           /* manual pid -> Wikipedia title */
+const RANK={auto:1,pack:2,user:3};
 
-const F_IMC={};
-function fLoad(u){return F_IMC[u]||(F_IMC[u]=new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.decoding='async';const t=setTimeout(()=>{delete F_IMC[u];rej(new Error('timeout'))},10000);i.onload=()=>{clearTimeout(t);res(i)};i.onerror=()=>{clearTimeout(t);delete F_IMC[u];rej(new Error('img'))};i.src=u}))}
+/* ---------- person registry (one person = one photo, shared by every squad he appears in) ---------- */
+let _pp=null,_ppN=-1;
+function persons(){const n=DB.reduce((a,q)=>a+q.pl.length,0);if(_pp&&_ppN===n)return _pp;const m=new Map();
+ DB.forEach(q=>q.pl.forEach(x=>{const id=pidOf(x);let p=m.get(id);
+  if(!p){p={id,n:x.n,entries:[],nat:new Set(),yrs:new Set(),pos:new Set(),ovr:new Set(),max:0,team:q.n,title:FOT(x)};m.set(id,p)}
+  p.entries.push({x,t:q.n});p.nat.add(String(x.c).toLowerCase());p.yrs.add(String(x.y||q.y));p.pos.add(String(x.p).toLowerCase());p.ovr.add(String(x.o));if(x.o>p.max)p.max=x.o}));
+ _pp=m;_ppN=n;return m}
+const personOf=x=>{const id=pidOf(x);return persons().get(id)||{id,n:x.n,entries:[{x,t:''}],nat:new Set([String(x.c).toLowerCase()]),yrs:new Set([String(x.y)]),pos:new Set(),ovr:new Set(),max:x.o||0,team:'',title:FOT(x)}};
 
-/* ---- skin-tone face locator (YCbCr): returns {cx,cy,fw,c} normalised to the image, or null ---- */
-function fSkin(im){
- const W0=im.naturalWidth,H0=im.naturalHeight;if(!W0||!H0)return null;
+/* ---------- IndexedDB ---------- */
+let idb=null;const have=new Map(),miss=new Map(),K2P={};
+const openDB=()=>new Promise(res=>{try{const r=indexedDB.open('dd_photos',1);
+ r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('photo'))d.createObjectStore('photo',{keyPath:'pid'});if(!d.objectStoreNames.contains('miss'))d.createObjectStore('miss',{keyPath:'pid'})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}});
+const tx=(st,mode,fn)=>new Promise(res=>{if(!idb)return res(null);try{const t=idb.transaction(st,mode),s=t.objectStore(st),r=fn(s);t.oncomplete=()=>res(r&&r.result!==undefined?r.result:true);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}});
+function adopt(rec){const o=have.get(rec.pid);if(o)try{URL.revokeObjectURL(o.url)}catch(e){}
+ const m=Object.assign({},rec);delete m.blob;have.set(rec.pid,{url:URL.createObjectURL(rec.blob),rec:m})}
+async function save(rec){await tx('photo','readwrite',s=>s.put(rec));await tx('miss','readwrite',s=>s.delete(rec.pid));miss.delete(rec.pid);adopt(rec);notify(rec.pid)}
+async function setMiss(pid,why){const r={pid,ts:Date.now(),why};miss.set(pid,r);await tx('miss','readwrite',s=>s.put(r))}
+
+/* ---------- face finding + portrait crop (runs once per photo, result is stored) ---------- */
+function skinFace(src,W0,H0){
  const sc=Math.min(1,110/Math.max(W0,H0)),w=Math.max(10,Math.round(W0*sc)),h=Math.max(10,Math.round(H0*sc));
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d',{willReadFrequently:true});
- let d;try{c.drawImage(im,0,0,w,h);d=c.getImageData(0,0,w,h).data}catch(e){return null}
- const N=w*h;let m=new Uint8Array(N);
- for(let i=0,p=0;i<N;i++,p+=4){const r=d[p],g=d[p+1],b=d[p+2],Y=.299*r+.587*g+.114*b,Cb=128-.168736*r-.331264*g+.5*b,Cr=128+.5*r-.418688*g-.081312*b;
+ let d;try{c.drawImage(src,0,0,w,h);d=c.getImageData(0,0,w,h).data}catch(e){return null}
+ const N=w*h;const m=new Uint8Array(N);
+ for(let i=0,p=0;i<N;i++,p+=4){if(d[p+3]<128)continue;const r=d[p],g=d[p+1],b=d[p+2],Y=.299*r+.587*g+.114*b,Cb=128-.168736*r-.331264*g+.5*b,Cr=128+.5*r-.418688*g-.081312*b;
   if(Y>35&&Cb>=80&&Cb<=125&&Cr>=135&&Cr<=172&&r>g&&r>b&&(r-b)>12&&(r-g)<95)m[i]=1}
- /* close small gaps (eyes, beard, shadows) with a 3x3 dilation */
  const dm=new Uint8Array(N);for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(m[y*w+x]){for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++)dm[yy*w+xx]=1}}
  const lab=new Int32Array(N),st=new Int32Array(N);let best=null,bs=0,id=0;
  for(let s0=0;s0<N;s0++){if(!dm[s0]||lab[s0])continue;id++;let sp=0,area=0,minx=w,maxx=0,miny=h,maxy=0,sx=0,sy=0;st[sp++]=s0;lab[s0]=id;
@@ -1307,69 +1323,245 @@ function fSkin(im){
    if(y>0&&dm[q-w]&&!lab[q-w]){lab[q-w]=id;st[sp++]=q-w}if(y<h-1&&dm[q+w]&&!lab[q+w]){lab[q+w]=id;st[sp++]=q+w}}
   const bw=maxx-minx+1,bh=maxy-miny+1,a=area/N;if(a<.006||bw<4||bh<4)continue;
   const fill=area/(bw*bh),asp=bh/bw,cxn=sx/area/w,cyn=sy/area/h;
-  const faceness=Math.exp(-Math.pow((asp-1.3)/.6,2)),fillS=Math.min(1,fill/.55),
-   pos=Math.exp(-Math.pow((cxn-.5)/.38,2))*Math.exp(-Math.pow(Math.max(0,cyn-.45)/.35,2));
-  let size=Math.min(1,a/.04);if(a>.35)size*=.4;
-  const score=faceness*fillS*pos*(.4+.6*size);
+  const faceness=Math.exp(-Math.pow((asp-1.3)/.6,2)),fillS=Math.min(1,fill/.55),pos=Math.exp(-Math.pow((cxn-.5)/.38,2))*Math.exp(-Math.pow(Math.max(0,cyn-.45)/.35,2));
+  let size=Math.min(1,a/.04);if(a>.35)size*=.4;const score=faceness*fillS*pos*(.4+.6*size);
   if(score>bs){bs=score;best={id,minx,maxx,miny,maxy}}}
  if(!best||bs<.12)return null;
- /* head width = wide part of the top 60% of the blob (ignores neck / arms below) */
  const hh=Math.max(4,Math.round((best.maxy-best.miny+1)*.45)),ws=[];let cs=0,cn=0;
  for(let y=best.miny;y<best.miny+hh&&y<h;y++){let l=-1,r=-1;for(let x=best.minx;x<=best.maxx;x++){if(lab[y*w+x]===best.id){if(l<0)l=x;r=x}}if(l>=0){ws.push(r-l+1);cs+=(l+r)/2;cn++}}
  if(!cn)return null;ws.sort((a,b)=>a-b);const hw=ws[Math.floor(ws.length*.72)]||ws[ws.length-1];
  return {cx:(cs/cn+.5)/w,cy:Math.min(1,(best.miny+hw*.62)/h),fw:hw/w,c:Math.min(1,bs*1.6)}}
-async function fDetect(im){
- if('FaceDetector' in window){try{const fs=await new FaceDetector({fastMode:false,maxDetectedFaces:4}).detect(im);
-  if(fs&&fs.length){const f=fs.sort((a,b)=>b.boundingBox.width-a.boundingBox.width)[0].boundingBox;return {cx:(f.x+f.width/2)/im.naturalWidth,cy:(f.y+f.height/2)/im.naturalHeight,fw:f.width/im.naturalWidth,c:1}}}catch(e){}}
- return fSkin(im)}
-const fScore=(b,W)=>!b?0:Math.min(1,b.fw/.14)*(b.fw>.75?.5:1)*Math.min(1,(b.fw*W)/70)*(.55+.45*b.c);
-async function fEval(u){
- try{const im=await fLoad(u);let b=FBX[u];if(b===undefined){b=(await fDetect(im))||0;FBX[u]=b;saveFBX()}return {b:b||null,s:fScore(b||null,im.naturalWidth)}}
- catch(e){return {b:null,s:0,fail:1}}}
-async function fBest(x){
- const r=await fLead(x);if(!r)return null;
- let best=Object.assign({u:r.u},await fEval(r.u));
- if(best.fail||best.s>=.6)return best.u;
- let alts=[];try{alts=await fAlts(r,x)}catch(e){}
- for(const u of alts){const e=await fEval(u);if(e.s>best.s)best=Object.assign({u},e);if(best.s>=.6)break}
- return best.u}
-const F_INF={};
-function fResolve(x){const k=fk(x);if(k in FC)return Promise.resolve(FC[k]);
- return F_INF[k]||(F_INF[k]=fBest(x).then(u=>{FC[k]=u||'';try{localStorage.setItem('dd_faces',JSON.stringify(FC))}catch(e){}return u}).finally(()=>{delete F_INF[k]}))}
+async function findFace(bm,W,H){
+ if('FaceDetector' in window){try{const fs=await new FaceDetector({fastMode:false,maxDetectedFaces:4}).detect(bm);
+  if(fs&&fs.length){const f=fs.sort((a,b)=>b.boundingBox.width-a.boundingBox.width)[0].boundingBox;return {cx:(f.x+f.width/2)/W,cy:(f.y+f.height/2)/H,fw:f.width/W,c:1}}}catch(e){}}
+ return skinFace(bm,W,H)}
+async function bitmapOf(blob){try{return await createImageBitmap(blob)}catch(e){return await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'))};i.src=u})}}
+const toBlob=(cv,t,q)=>new Promise(r=>cv.toBlob(b=>r(b),t,q));
+async function portrait(bm){
+ const W=bm.width||bm.naturalWidth,H=bm.height||bm.naturalHeight;if(!W||!H)throw new Error('empty');
+ /* transparent cut-out? */
+ const sm=document.createElement('canvas');sm.width=48;sm.height=48;const sc=sm.getContext('2d',{willReadFrequently:true});sc.drawImage(bm,0,0,48,48);
+ let alpha=false;try{const d=sc.getImageData(0,0,48,48).data;let t=0;for(let i=3;i<d.length;i+=4)if(d[i]<200)t++;alpha=t>48*48*.03}catch(e){}
+ const f=await findFace(bm,W,H),A=.9;
+ let cw,ch,l,t;
+ if(f){cw=Math.max(f.fw*W/.54,Math.min(W,60));ch=cw/A;if(cw>W){cw=W;ch=cw/A}if(ch>H){ch=H;cw=ch*A}
+  l=Math.max(0,Math.min(W-cw,f.cx*W-cw/2));t=Math.max(0,Math.min(H-ch,f.cy*H-ch*.4))}
+ else{cw=Math.min(W,H*A);ch=cw/A;l=(W-cw)/2;t=Math.min(H-ch,H*.04)}
+ const ow=Math.max(40,Math.round(Math.min(cw,360))),oh=Math.round(ow/A),cv=document.createElement('canvas');cv.width=ow;cv.height=oh;
+ const c=cv.getContext('2d',{willReadFrequently:true});c.imageSmoothingQuality='high';c.drawImage(bm,l,t,cw,ch,0,0,ow,oh);
+ let white=false;if(!alpha){try{let lum=0,n=0;[[0,0],[ow-6,0],[0,oh-6],[ow-6,oh-6]].forEach(([x,y])=>{const d=c.getImageData(x,y,6,6).data;for(let i=0;i<d.length;i+=4){lum+=.299*d[i]+.587*d[i+1]+.114*d[i+2];n++}});white=n&&lum/n>226}catch(e){}}
+ let blob=null;
+ if(alpha){blob=await toBlob(cv,'image/webp',.92);if(!blob||blob.type!=='image/webp')blob=await toBlob(cv,'image/png')}
+ else blob=await toBlob(cv,'image/jpeg',.9);
+ if(!blob)throw new Error('encode');
+ return {blob,w:ow,h:oh,alpha,white,lowres:cw<90,face:!!f}}
+async function ingest(pid,blob,m){
+ m=m||{};let rec;
+ if(m.raw){const bm=await bitmapOf(blob);rec={pid,blob,type:blob.type,w:bm.width||bm.naturalWidth,h:bm.height||bm.naturalHeight,alpha:false,white:true,lowres:true,face:true};if(bm.close)bm.close()}
+ else{const bm=await bitmapOf(blob);try{const r=await portrait(bm);rec=Object.assign({pid,type:r.blob.type},r)}finally{if(bm.close)bm.close()}}
+ Object.assign(rec,{src:m.src||'user',name:m.name||'',lic:m.lic||'',credit:m.credit||'',ts:Date.now()});
+ await save(rec);return rec}
+const canWrite=(pid,src)=>{const o=have.get(pid);return !o||RANK[src]>=(RANK[o.rec.src]||0)};
 
-/* ---- portrait crop: face ~54% of the frame width, eyes in the upper third ---- */
-const F_CRP={};
-function fCrop(src,b,A,ow){
- const W=src.naturalWidth,H=src.naturalHeight;let cw=Math.max(b.fw*W/.54,Math.min(W,60)),ch=cw/A;
- if(cw>W){cw=W;ch=cw/A}if(ch>H){ch=H;cw=ch*A}
- const l=Math.max(0,Math.min(W-cw,b.cx*W-cw/2)),t=Math.max(0,Math.min(H-ch,b.cy*H-ch*.4));
- const o=Math.round(Math.min(cw,ow)),oh=Math.round(o/A),cv=document.createElement('canvas');cv.width=o;cv.height=oh;
- const c=cv.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(src,l,t,cw,ch,0,0,o,oh);
- let lum=0,n=0;try{[[0,0],[o-6,0]].forEach(([x,y])=>{const d=c.getImageData(x,y,6,6).data;for(let i=0;i<d.length;i+=4){lum+=.299*d[i]+.587*d[i+1]+.114*d[i+2];n++}})}catch(e){}
- return {url:cv.toDataURL('image/jpeg',.9),white:n&&lum/n>228}}
-async function fShow(im,u){
- const cs=getComputedStyle(im),fw=parseFloat(cs.width)||98,fh=parseFloat(cs.height)||108,A=fw/fh,
-  ow=Math.round(fw*Math.min(3,window.devicePixelRatio||2)*1.4),key=u+'|'+A.toFixed(2)+'|'+ow;
- const done=(url,white)=>{im.onload=()=>{im.style.opacity=0;im.style.display='block';im.style.mixBlendMode=white?'multiply':'normal';
-   const q=im.parentNode&&im.parentNode.querySelector('.hx-sil');if(q)q.style.display='none';
-   requestAnimationFrame(()=>{im.style.transition='opacity .35s';im.style.opacity=1})};im.src=url};
- if(F_CRP[key]){done(F_CRP[key].url,F_CRP[key].white);return}
- try{const src=await fLoad(u);let b=FBX[u];if(b===undefined){b=(await fDetect(src))||0;FBX[u]=b;saveFBX()}
-  if(b){const r=fCrop(src,b,A,ow);F_CRP[key]=r;done(r.url,r.white);return}}catch(e){}
- done(u,false)}
-function faceLoad(x){const k=fk(x),nk=nkey(x);
- const put=u=>document.querySelectorAll('img.hx-face').forEach(im=>{if(im.dataset.k===k)fShow(im,u)});
- if(FC[nk]){put(FC[nk]);return}
- if(k in FC){if(FC[k])put(FC[k]);return}
- if(!navigator.onLine)return;
- fResolve(x).then(u=>{if(u)put(u)}).catch(()=>{})}
-/* background warm-up: resolves + analyses the likely lots so cards appear instantly */
-let _warm=new Set();
-function warmFaces(list,conc){if(!navigator.onLine)return;
- const q=list.filter(x=>!(fk(x) in FC)&&!FC[nkey(x)]&&!_warm.has(fk(x)));q.forEach(x=>_warm.add(fk(x)));let i=0;
- const w=async()=>{while(i<q.length){const x=q[i++];try{const u=await fResolve(x);if(u)fLoad(u).catch(()=>{})}catch(e){}}};
- for(let c=0;c<(conc||3);c++)w()}
-function warmPool(P){const s=P.slice().sort((a,b)=>b.o-a.o),top=s.slice(0,36),rest=s.slice(36).sort(()=>Math.random()-.5).slice(0,24);warmFaces(top.concat(rest),3)}
+/* ---------- strict filename -> player matching (never guesses) ---------- */
+const NOISE=new Set('png jpg jpeg webp gif cutout cut face faces head portrait photo img image card fc fc24 fc25 fc26 fifa gold silver bronze rare special final new old hd 4k transparent nobg bg removed copy edit sf pack'.split(' '));
+function matchName(fname){
+ const toks=TOK(String(fname).replace(/\.[^.\/\\]+$/,'').replace(/^.*[\/\\]/,'').replace(/([a-z])([A-Z])/g,'$1 $2'));
+ const set=new Set(toks),cands=[];
+ for(const p of persons().values()){
+  const nt=TOK(p.n);if(!nt.length)continue;let used=[],ok=true;
+  for(const t of nt){if(set.has(t))used.push(t);
+   else if(t.length===1){const f=toks.find(q=>q.length>2&&q[0]===t&&!nt.includes(q)&&!used.includes(q));if(f)used.push(f);else{ok=false;break}}
+   else{ok=false;break}}
+  if(!ok)continue;
+  const left=toks.filter(t=>!used.includes(t));
+  let dis=0,nameLeft=[];
+  left.forEach(t=>{if(p.nat.has(t)||p.yrs.has(t)||p.pos.has(t)||p.ovr.has(t)){dis++}else if(NOISE.has(t)||/^\d+$/.test(t)||t.length<3){}else nameLeft.push(t)});
+  cands.push({p,n:nt.length,dis,nameLeft})}
+ if(!cands.length){
+  const near=[...persons().values()].filter(p=>TOK(p.n).some(t=>t.length>=4&&set.has(t))).sort((a,b)=>b.max-a.max).slice(0,8).map(p=>p.id);
+  return {status:'none',cands:near}}
+ const mx=Math.max(...cands.map(c=>c.n)),top=cands.filter(c=>c.n===mx),best=Math.max(...top.map(c=>c.dis)),fin=top.filter(c=>c.dis===best);
+ const ids=cands.sort((a,b)=>b.n-a.n||b.dis-a.dis).map(c=>c.p.id).slice(0,8);
+ if(fin.length===1&&!fin[0].nameLeft.length)return {status:'ok',pid:fin[0].p.id};
+ return {status:'review',cands:ids,why:fin.length>1?'ambiguous':'extra words in file name'}}
+
+/* ---------- download helpers (deduplicated, throttled) ---------- */
+const AC=new Map();
+function aj(u){if(AC.has(u))return AC.get(u);const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+ const pr=fetch(u,{signal:c.signal,credentials:'omit'}).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()}).finally(()=>clearTimeout(t));
+ AC.set(u,pr);pr.catch(()=>AC.delete(u));return pr}
+async function fetchBlob(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+ try{const r=await fetch(u,{signal:c.signal,credentials:'omit'});if(!r.ok)throw new Error('http '+r.status);const b=await r.blob();if(!/^image\//.test(b.type))throw new Error('not image');return b}finally{clearTimeout(t)}}
+const API='https://en.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&action=query';
+const enc=encodeURIComponent;
+const FREE=/^(cc[ -]|cc0|public domain|pd[ -]|pd$|gfdl|ogl|attribution|free art)/i;
+function verify(p,pg,trusted){
+ if(!pg.pageimage||!pg.thumbnail)return {ok:false};
+ if(trusted)return {ok:true,s:9};
+ const text=String(pg.extract||'').toLowerCase();
+ if(!/football|soccer/.test(text))return {ok:false};
+ const tt=TOK(String(pg.title).replace(/\s*\(.*\)/,'')),nt=TOK(p.n);
+ const nameOk=nt.every(t=>tt.includes(t)||(t.length===1&&tt.some(q=>q[0]===t)));if(!nameOk)return {ok:false};
+ const by=(text.match(/\b(1[89]\d\d|20[01]\d)\b/)||[])[1];if(!by)return {ok:false};
+ const ages=[...p.yrs].map(y=>+y-+by).filter(a=>!isNaN(a));if(!ages.length||ages.some(a=>a<15||a>43))return {ok:false};
+ let s=1;const nat=p.entries.map(e=>e.t).find(t=>t&&p.nat.size&&[...p.nat].some(c=>/^[a-z]{2}$/.test(c)));if(nat&&text.includes(String(nat).slice(0,4).toLowerCase()))s++;
+ return {ok:true,s}}
+async function autoFind(p){
+ const forced=MAP[p.id]||p.title;let titles;
+ if(forced)titles=[String(forced).replace(/_/g,' ')];
+ else{const j=await aj(API+'&list=search&srlimit=5&srsearch='+enc(p.n+' '+(p.entries[0].t||'')+' footballer'));titles=((j.query||{}).search||[]).map(s=>s.title)}
+ if(!titles.length)return {miss:'no candidates'};
+ const j2=await aj(API+'&prop=pageimages|extracts&piprop=name|thumbnail&pithumbsize=600&exintro=1&explaintext=1&exchars=420&exlimit=max&titles='+enc(titles.join('|')));
+ const ok=Object.values((j2.query||{}).pages||{}).map(pg=>({pg,v:verify(p,pg,!!forced)})).filter(o=>o.v.ok).sort((a,b)=>b.v.s-a.v.s);
+ if(!ok.length)return {miss:'no verified match'};
+ if(ok.length>1&&ok[0].v.s===ok[1].v.s&&!forced)return {miss:'ambiguous'};
+ const pg=ok[0].pg,j3=await aj(API+'&prop=imageinfo&iiprop=extmetadata|url&iiurlwidth=480&titles='+enc('File:'+pg.pageimage));
+ const ii=((Object.values((j3.query||{}).pages||{})[0]||{}).imageinfo||[])[0];
+ if(!ii)return {miss:'no image info'};
+ const md=ii.extmetadata||{},lic=((md.LicenseShortName||{}).value||'').trim();
+ if(!FREE.test(lic))return {miss:'image licence not free ('+(lic||'unknown')+')'};
+ const credit=String((md.Artist||{}).value||'').replace(/<[^>]*>/g,'').trim().slice(0,80);
+ return {url:ii.thumburl||ii.url,title:pg.title,lic,credit}}
+async function job(p){
+ /* 1) own pack */
+ const pk=await loadPack();const f=pk.get(p.id);
+ if(f&&canWrite(p.id,'pack')){try{await ingest(p.id,await fetchBlob('faces/'+f.split('/').map(enc).join('/')),{src:'pack',name:f});return 'pack'}catch(e){}}
+ /* 2) verified auto source */
+ if(!autoOK()||!canWrite(p.id,'auto'))return 'skip';
+ let r;try{r=await autoFind(p)}catch(e){return 'net'}
+ if(r.miss){await setMiss(p.id,r.miss);return 'miss'}
+ try{await ingest(p.id,await fetchBlob(r.url),{src:'auto',name:r.title,lic:r.lic,credit:r.credit});return 'auto'}catch(e){return 'net'}}
+let packIdx=null;
+async function loadPack(){if(packIdx)return packIdx;packIdx=new Map();
+ try{const r=await fetch('faces/index.json',{cache:'no-cache'});if(!r.ok)return packIdx;const j=await r.json();
+  if(Array.isArray(j))j.forEach(f=>{const m=matchName(f);if(m.status==='ok')packIdx.set(m.pid,f)});
+  else Object.entries(j.files||j).forEach(([k,v])=>{if(/^(w|n)-/.test(k))packIdx.set(k,v);else{const m=matchName(k);if(m.status==='ok')packIdx.set(m.pid,v)}})}catch(e){}
+ return packIdx}
+const autoOK=()=>{if(lsGet('dd_ph_auto','1')==='0'||!navigator.onLine)return false;const c=navigator.connection;return !(c&&c.saveData)};
+
+/* ---------- queue: low concurrency, yields to the UI, resumable ---------- */
+const Q=[],inQ=new Set(),inflight=new Set(),run={n:0,ok:0,total:0,paused:false,conc:3,tot:0};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const idle=()=>new Promise(r=>('requestIdleCallback' in window)?requestIdleCallback(()=>r(),{timeout:400}):setTimeout(r,16));
+const missFresh=pid=>{const m=miss.get(pid);return m&&Date.now()-m.ts<14*864e5};
+function want(p,front){if(!p||have.has(p.id)||inflight.has(p.id)||missFresh(p.id))return;
+ if(inQ.has(p.id)){if(front){const i=Q.findIndex(q=>q.id===p.id);if(i>0){Q.unshift(Q.splice(i,1)[0])}}return}
+ inQ.add(p.id);front?Q.unshift(p):Q.push(p);run.tot++;pump()}
+function pump(){if(run.paused)return;
+ while(run.n<run.conc&&Q.length){const p=Q.shift();inQ.delete(p.id);inflight.add(p.id);run.n++;
+  (async()=>{try{await idle();const r=await job(p);if(r==='pack'||r==='auto')run.ok++;if(r==='net'){/* offline / server hiccup: retry on next start */}}catch(e){}
+   finally{inflight.delete(p.id);run.n--;chip();await sleep(40);pump()}})()}
+ chip()}
+function enqueueAll(){const all=[...persons().values()].sort((a,b)=>b.max-a.max);all.forEach(p=>want(p,false))}
+let _chip=null;
+function chip(){const busy=Q.length+run.n;
+ if(!_chip){_chip=document.createElement('div');_chip.id='phchip';document.body.appendChild(_chip)}
+ const done=have.size,tot=persons().size;
+ if(!busy||run.paused){_chip.style.display='none';if(!busy&&run.ok>0&&!chip.said){chip.said=1;try{toast('Player photos ready: '+done+' / '+tot)}catch(e){}}return}
+ chip.said=0;_chip.style.display='block';_chip.textContent='Photos '+done+' / '+tot;try{phRefresh()}catch(e){}}
+function prioritize(list){(list||[]).slice().reverse().forEach(x=>want(personOf(x),true))}
+function setPaused(v){run.paused=v;if(!v)pump();chip()}
+window.addEventListener('online',()=>{pump();if(lsGet('dd_ph_auto','1')!=='0')enqueueAll()});
+
+/* ---------- painting faces into the cards ---------- */
+function paint(im,pid){const h=have.get(pid);if(!h||im.dataset.pp===h.url)return;im.dataset.pp=h.url;
+ im.onload=()=>{im.style.opacity=0;im.style.display='block';im.style.mixBlendMode=h.rec.white?'multiply':'normal';
+  const s=im.parentNode&&im.parentNode.querySelector('.hx-sil');if(s){s.style.display='none';s.classList.remove('ph-wait')}
+  requestAnimationFrame(()=>{im.style.transition='opacity .3s';im.style.opacity=1})};
+ im.src=h.url}
+function notify(pid){document.querySelectorAll('img.hx-face').forEach(im=>{if(K2P[im.dataset.k]===pid)paint(im,pid)})}
+function faceLoad(x){const k=fk(x),pid=pidOf(x);K2P[k]=pid;
+ const imgs=[...document.querySelectorAll('img.hx-face')].filter(im=>im.dataset.k===k);
+ if(have.has(pid)){imgs.forEach(im=>paint(im,pid));return}
+ const waiting=autoOK()&&!missFresh(pid);
+ imgs.forEach(im=>{const s=im.parentNode&&im.parentNode.querySelector('.hx-sil');if(s)s.classList.toggle('ph-wait',waiting)});
+ want(personOf(x),true)}
+
+/* ---------- bulk import + review (never assigns on a guess) ---------- */
+let REV=[];
+function pickFiles(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>{const f=[...i.files];if(f.length)importFiles(f)};i.click()}
+async function importFiles(files){
+ const fs=[...files].filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|avif)$/i.test(f.name));
+ let ok=0,bad=0;const review=[];toast('Importing '+fs.length+' photos…');
+ for(let i=0;i<fs.length;i++){const f=fs[i],m=matchName(f.name);
+  if(m.status==='ok'){try{await ingest(m.pid,f,{src:'user',name:f.name});ok++}catch(e){bad++}}else review.push({f,m});
+  if(i%3===2)await sleep(0)}
+ toast(ok+' photos applied'+(review.length?' • '+review.length+' need review':'')+(bad?' • '+bad+' failed':''));
+ if(review.length)reviewUI(review);refresh()}
+function reviewUI(list){REV=list;
+ const rows=list.map((r,i)=>{const opts=r.m.cands.map(id=>{const p=persons().get(id);return p?`<option value="${id}">${ev(p.n)} • ${ev(p.entries[0].t)} ${[...p.yrs][0]} • ${p.max}</option>`:''}).join('');
+  return `<div class="rv-row"><img src="${URL.createObjectURL(r.f)}" alt=""><div class="rv-c"><div class="rv-n">${ev(r.f.name)}</div><div class="rv-w">${ev(r.m.why||'no exact match')}</div><select id="rv${i}" class="rv-s"><option value="">— skip (do not assign) —</option>${opts}</select><input id="rvt${i}" class="rv-s" placeholder="or type the exact player name"></div></div>`}).join('');
+ mdl(`<div class="text-2xl font-black italic mb-1">REVIEW PHOTOS</div><div class="text-sm font-semibold text-slate-400 mb-2">These files could not be matched with certainty. Choose the right player or skip. Nothing is assigned automatically.</div><div style="max-height:54vh;overflow:auto">${rows}</div><div class="flex gap-2 mt-3"><button class="abt flex-1 py-2 text-lg" onclick="mdx()">CLOSE</button><button class="gbtn flex-1 py-2 text-lg" onclick="PH.applyReview()">APPLY</button></div>`)}
+async function applyReview(){let ok=0;
+ for(let i=0;i<REV.length;i++){let pid=($('rv'+i)||{}).value;const t=(($('rvt'+i)||{}).value||'').trim();
+  if(!pid&&t){const m=matchName(t);if(m.status==='ok')pid=m.pid;else toast('Not exact: '+t)}
+  if(pid){try{await ingest(pid,REV[i].f,{src:'user',name:REV[i].f.name});ok++}catch(e){}}}
+ mdx();toast(ok+' photos applied');refresh()}
+
+/* ---------- manual mapping ---------- */
+function setFor(pid){const i=document.createElement('input');i.type='file';i.accept='image/*';
+ i.onchange=async()=>{const f=i.files[0];if(!f)return;try{await ingest(pid,f,{src:'user',name:f.name});toast('Photo applied ✓')}catch(e){toast('Could not open this image')}refresh();missingUI()};i.click()}
+function setTitle(pid){const p=persons().get(pid);if(!p)return;
+ mdl(`<div class="text-xl font-black italic mb-1">${ev(p.n)}</div><div class="text-sm font-semibold text-slate-400 mb-2">Type the exact Wikipedia article title of this player (e.g. Lionel_Messi). The article photo is used only if its licence is free.</div><input id="phti" class="${ADI}" placeholder="Wikipedia title" value="${ev(MAP[pid]||'')}"><div class="flex gap-2 mt-3"><button class="abt flex-1 py-2 text-lg" onclick="mdx()">CANCEL</button><button class="gbtn flex-1 py-2 text-lg" onclick="PH.saveTitle('${pid}')">SAVE</button></div>`)}
+async function saveTitle(pid){const t=(($('phti')||{}).value||'').trim();if(!t)return;MAP[pid]=t;lsSet('dd_ph_map',JSON.stringify(MAP));miss.delete(pid);await tx('miss','readwrite',s=>s.delete(pid));mdx();const p=persons().get(pid);if(p){p.title=t;want(p,true)}toast('Mapping saved');missingUI()}
+function missingUI(q){
+ const qq=norm(q||($('phq')||{}).value||'');
+ const list=[...persons().values()].filter(p=>!have.has(p.id)&&(!qq||norm(p.n+' '+(p.entries[0].t||'')).includes(qq))).sort((a,b)=>b.max-a.max).slice(0,40);
+ const rows=list.map(p=>{const m=miss.get(p.id),st=inflight.has(p.id)?'downloading…':inQ.has(p.id)?'queued':m?ev(m.why):'—';
+  return `<div class="rv-row"><div class="rv-c"><div class="rv-n">${ev(p.n)} <small style="opacity:.6">${p.max} • ${ev(p.entries[0].t||'')} ${[...p.yrs][0]}</small></div><div class="rv-w">${st}</div><div class="flex gap-2 mt-1"><button class="abt flex-1 py-1 text-sm" onclick="PH.setFor('${p.id}')">PHOTO FILE</button><button class="abt flex-1 py-1 text-sm" onclick="PH.setTitle('${p.id}')">WIKI TITLE</button></div></div></div>`}).join('')||'<div class="text-center text-slate-400 py-4 font-bold">All players have photos 🎉</div>';
+ const box=$('phm');
+ if(box){box.innerHTML=rows;return}
+ mdl(`<div class="text-2xl font-black italic mb-1">MISSING PHOTOS</div><input id="phq" class="${ADI}" placeholder="Search player / team" oninput="PH.missingUI()"><div id="phm" style="max-height:52vh;overflow:auto;margin-top:8px">${rows}</div><button class="abt w-full py-2 text-lg mt-2" onclick="mdx()">CLOSE</button>`)}
+
+/* ---------- admin controls ---------- */
+function stat(){const h=[...have.values()],by=s=>h.filter(x=>x.rec.src===s).length;return {have:have.size,total:persons().size,user:by('user'),pack:by('pack'),auto:by('auto'),miss:[...miss.keys()].filter(id=>!have.has(id)).length,queued:Q.length+run.n}}
+function cardHTML(){const s=stat();
+ return `<div id="phcard" class="rounded-2xl glass-panel p-4 mb-3"><div class="text-2xl font-black italic mb-1">PLAYER PHOTOS</div>
+ <div id="phs" class="text-sm font-bold text-slate-300 mb-2"></div>
+ <div class="grid grid-cols-2 gap-2"><button class="abt py-2 text-lg" onclick="PH.pickFiles()">IMPORT PHOTOS</button><button class="abt py-2 text-lg" onclick="PH.preloadNow()">PRELOAD ALL</button>
+ <button class="abt py-2 text-lg" id="phpause" onclick="PH.pause()">PAUSE</button><button class="abt py-2 text-lg" onclick="PH.missingUI()">MISSING / MAP</button>
+ <button class="abt py-2 text-lg" onclick="PH.retryFailed()">RETRY FAILED</button><button class="abt py-2 text-lg" onclick="PH.clearAuto()">CLEAR AUTO</button></div>
+ <label class="block mt-3 text-sm font-bold text-slate-400"><input type="checkbox" ${lsGet('dd_ph_auto','1')!=='0'?'checked':''} onchange="PH.toggleAuto(this.checked)"> Auto-download verified free photos (Wi-Fi / data saver aware)</label>
+ <div class="text-xs font-semibold text-slate-500 mt-2">Photos are saved on this device (IndexedDB) and work offline. Own cut-outs: put them in a <b>faces/</b> folder with <b>faces/index.json</b> (list of file names) and tap PRELOAD ALL. Files named after the player are matched strictly; unclear ones go to review.</div></div>`}
+function refresh(){const e=$('phs');if(!e)return;const s=stat();
+ e.innerHTML=`${s.have} / ${s.total} players • <span style="color:#facc15">${s.user} yours</span> • ${s.pack} pack • ${s.auto} auto • ${s.miss} need manual • ${s.queued} queued<span id="phst"></span>`;
+ const b=$('phpause');if(b)b.textContent=run.paused?'RESUME':'PAUSE';
+ try{navigator.storage.estimate().then(q=>{const t=$('phst');if(t)t.textContent=' • '+Math.round((q.usage||0)/1048576)+' MB used'})}catch(x){}}
+function pause(){setPaused(!run.paused);refresh()}
+function preloadNow(){packIdx=null;run.paused=false;enqueueAll();pump();refresh();toast('Preloading photos…')}
+async function retryFailed(){miss.clear();await tx('miss','readwrite',s=>s.clear());enqueueAll();refresh();toast('Retrying…')}
+function clearAuto(){askC('Remove all auto-downloaded photos? Your own photos stay.',async()=>{const del=[...have.entries()].filter(([k,v])=>v.rec.src==='auto').map(([k])=>k);
+ for(const pid of del){await tx('photo','readwrite',s=>s.delete(pid));const o=have.get(pid);if(o)try{URL.revokeObjectURL(o.url)}catch(e){}have.delete(pid)}
+ document.querySelectorAll('img.hx-face').forEach(im=>{delete im.dataset.pp});refresh();toast(del.length+' removed')})}
+function toggleAuto(v){lsSet('dd_ph_auto',v?'1':'0');if(v)enqueueAll()}
+
+/* ---------- migrate old localStorage photos, then start ---------- */
+async function migrate(){if(lsGet('dd_ph_mig','0')==='1')return;
+ const keys=Object.keys(FC).filter(k=>String(FC[k]).startsWith('data:')),done=new Set();
+ for(const k of keys){let p=null;
+  if(k.startsWith('N|')){const s=k.slice(2);p=[...persons().values()].find(q=>norm(q.n).replace(/[^a-z]/g,'')===s)}
+  else{const [n,c]=k.split('|');p=[...persons().values()].find(q=>q.entries.some(e=>e.x.n===n&&String(e.x.c)===c))}
+  if(!p||have.has(p.id)){if(p)done.add(k);continue}
+  try{await ingest(p.id,await (await fetch(FC[k])).blob(),{src:'user',name:'migrated',raw:true});done.add(k)}catch(e){}}
+ const rest={};keys.forEach(k=>{if(!done.has(k))rest[k]=FC[k]});
+ if(Object.keys(rest).length)lsSet('dd_faces',JSON.stringify(rest));else{try{localStorage.removeItem('dd_faces')}catch(e){}}
+ try{localStorage.removeItem('dd_fbox');localStorage.removeItem('dd_faces_v')}catch(e){}
+ FC=rest;lsSet('dd_ph_mig','1')}
+async function init(){
+ idb=await openDB();
+ if(idb){((await tx('photo','readonly',s=>s.getAll()))||[]).forEach(r=>{if(r&&r.blob)adopt(r)});((await tx('miss','readonly',s=>s.getAll()))||[]).forEach(r=>{if(r&&r.pid)miss.set(r.pid,r)})}
+ try{await migrate()}catch(e){}
+ document.querySelectorAll('img.hx-face').forEach(im=>{const p=K2P[im.dataset.k];if(p)paint(im,p)});
+ setTimeout(enqueueAll,1500);chip()}
+return {pidOf,persons,personOf,matchName,faceLoad,prioritize,importFiles,applyReview,pickFiles,setFor,setTitle,saveTitle,missingUI,toggleAuto,pause,preloadNow,retryFailed,clearAuto,cardHTML,refresh,stat,init,ingest,have,miss,run,Q,_ready:()=>!!idb};
+})();
+function faceLoad(x){PH.faceLoad(x)}
+function warmPool(P){PH.prioritize(P.slice().sort((a,b)=>b.o-a.o).slice(0,60))}
+function impFaces(){PH.pickFiles()}
+function pickFace(){const x=g.a&&g.a.x;if(x)PH.setFor(PH.pidOf(x))}
+function phRefresh(){PH.refresh()}
+
 
 
 const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
@@ -1421,27 +1613,6 @@ function avatar(x){
 
 
 
-function impFaces(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;
- i.onchange=async()=>{const fs=[...i.files];if(!fs.length)return;
-  const names=[...new Set(DB.flatMap(q=>q.pl.map(p=>p.n)))].map(n=>[n,norm(n).replace(/[^a-z]/g,'')]);
-  const sur={};names.forEach(([n])=>{const t=norm(n.split(' ').pop()).replace(/[^a-z]/g,'');(sur[t]=sur[t]||[]).push(n)});
-  let ok=0,bad=[];
-  for(const f of fs){const key=norm(f.name.replace(/\.[^.]+$/,'')).replace(/[^a-z]/g,'');
-   let m=names.filter(([n,t])=>t.length>=4&&key.includes(t)).sort((a,b)=>b[1].length-a[1].length)[0];
-   if(!m){const q=Object.keys(sur).find(t=>t.length>=5&&sur[t].length==1&&key.includes(t));if(q)m=[sur[q][0],norm(sur[q][0]).replace(/[^a-z]/g,'')]}
-   if(!m){bad.push(f.name);continue}
-   try{const d=await new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const W=180,H=198,r=Math.max(W/im.width,H/im.height),c=document.createElement('canvas');c.width=W;c.height=H;const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(im,(W-im.width*r)/2,0,im.width*r,im.height*r);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=u});
-    FC['N|'+m[1]]=d;ok++}catch(e){bad.push(f.name)}}
-  try{localStorage.setItem('dd_faces',JSON.stringify(FC))}catch(e){toast('Storage full')}
-  toast(ok+' photos applied'+(bad.length?' • '+bad.length+' not matched':''));
-  if(bad.length)console.log('Not matched:',bad.join(', '))};i.click()}
-function pickFace(){const x=g.a&&g.a.x;if(!x)return;const i=document.createElement('input');i.type='file';i.accept='image/*';
- i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);
-  im.onload=()=>{const W=180,H=198,r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r,c=document.createElement('canvas');c.width=W;c.height=H;
-   const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,W,H);cx.drawImage(im,(W-w)/2,0,w,h);
-   const d=c.toDataURL('image/jpeg',.8);FC[fk(x)]=d;FC[nkey(x)]=d;URL.revokeObjectURL(u);try{localStorage.setItem('dd_faces',JSON.stringify(FC))}catch(e){toast('Photo not saved (storage full)')}
-   faceLoad(x);toast('Photo applied ✓')};
-  im.src=u};i.click()}
 const tierN=o=>o>=92?['ICON','#c084fc']:o>=86?['GOLD','#facc15']:o>=78?['SILVER','#cbd5e1']:['BRONZE','#d6955b'];
 const short=n=>{n=String(n);return n.length>9?n.slice(0,9)+'…':n};
 
@@ -2113,8 +2284,9 @@ function dlP(i){const x=AL[i].x;askC('Remove '+x.n+' from the game?',()=>{DL.pus
 function tAdd(){$('ab').innerHTML=`<div class="rounded-2xl glass-panel p-4 mb-3"><div class="text-2xl font-black italic mb-2">NEW PLAYER</div>${pform()}<button class="gbtn w-full py-3 text-2xl mt-3" onclick="addP()">ADD PLAYER</button></div><div class="rounded-2xl glass-panel p-4"><div class="text-2xl font-black italic mb-1">BULK ADD</div><div class="text-sm font-semibold text-slate-400 mb-2">Har line: Name, POS, OVR, country, Team, Year</div><textarea id="bk" rows="5" class="${ADI}" placeholder="Neymar, LW, 94, br, Brazil, 2014"></textarea><button class="bbtn w-full py-2 text-xl mt-2" onclick="bulkAdd()">ADD ALL</button></div>`}
 function addP(){const n=$('nn').value.trim();if(!n)return toast('Enter the player name');const e={c:$('nc2').value,n:$('nt').value.trim()||'Custom XI',y:String($('ny').value||'2024'),p:{n,p:$('np').value,o:Math.max(40,Math.min(99,+$('no').value||80))}};XP.push(e);applyXP([e]);svA();$('nn').value='';toast(n+' added ✓')}
 function bulkAdd(){let k=0;($('bk').value||'').split('\n').forEach(l=>{const a=l.split(',').map(z=>z.trim());if(a.length<3||!a[0]||!POSL.includes(a[1].toUpperCase()))return;const e={c:(a[3]||'br').toLowerCase(),n:a[4]||'Custom XI',y:a[5]||'2024',p:{n:a[0],p:a[1].toUpperCase(),o:Math.max(40,Math.min(99,+a[2]||80))}};if(!FLG[e.c])e.c='br';XP.push(e);applyXP([e]);k++});svA();$('bk').value='';toast(k+' players add ho gaye ✓')}
-function tTools(){const kb=Math.round(['dd_cards','dd_ed','dd_dl','dd_pa','dd_xp'].reduce((a,k)=>a+(localStorage.getItem(k)||'').length,0)/1024);
+function tTools0(){const kb=Math.round(['dd_cards','dd_ed','dd_dl','dd_pa','dd_xp'].reduce((a,k)=>a+(localStorage.getItem(k)||'').length,0)/1024);
  $('ab').innerHTML=`<div class="rounded-2xl glass-panel p-4 mb-3"><div class="grid grid-cols-3 gap-2 text-center">${[[CD.length,'CARDS'],[XP.length,'CUSTOM'],[DL.length,'DELETED']].map(([a,b])=>`<div class="rounded-xl bg-slate-900/70 py-2"><b class="text-3xl text-yellow-400">${a}</b><div class="text-xs font-black text-slate-400">${b}</div></div>`).join('')}</div><div class="text-sm font-bold text-slate-400 mt-2">Storage: ${kb} KB / ~5000 KB</div></div><div class="rounded-2xl glass-panel p-4 mb-3"><div class="text-2xl font-black italic mb-2">AUCTION RULES</div><label class="text-sm font-bold text-slate-400">Remove from auction if OVR ≥ <input type="number" value="${CAP}" class="w-16 rounded bg-slate-800 border border-slate-600 px-1 text-lg" onchange="CAP=+this.value||92;svA()"> (card players always appear)</label><label class="block mt-3 text-sm font-bold text-slate-400">Auction me kitne players: <input type="number" value="${SZ}" class="w-20 rounded bg-slate-800 border border-slate-600 px-1 text-lg" onchange="SZ=Math.max(60,+this.value||400);svA()"> <button class="abt px-3 py-1 text-sm" onclick="SALT=String(Math.random());svA();toast('New set created ✓')">NEW SET</button></label><label class="block mt-3 text-sm font-bold text-slate-400">Special card chance: <b id="fqv" class="text-yellow-400">${FQ}%</b><input type="range" min="0" max="100" value="${FQ}" class="w-full" oninput="FQ=+this.value;$('fqv').textContent=FQ+'%';svA()"></label></div><div class="rounded-2xl glass-panel p-4 mb-3"><div class="text-2xl font-black italic mb-2">BACKUP</div><button class="bbtn w-full py-2 text-xl" onclick="bkCopy()">COPY BACKUP</button><textarea id="bkt" rows="3" class="${ADI} mt-2" placeholder="Paste backup here"></textarea><button class="abt w-full py-2 text-xl mt-2" onclick="bkRestore()">RESTORE</button></div><div class="rounded-2xl glass-panel p-4"><button class="abt w-full py-2 text-xl" onclick="askC('Restore deleted players?',()=>{DL=[];svA();location.reload()})">RESTORE DELETED PLAYERS</button><button class="abt red w-full py-2 text-xl mt-2" onclick="askC('Reset all admin data?',adReset)">RESET EVERYTHING</button><button class="abt w-full py-2 text-xl mt-2" onclick="ADM=false;settings()">LOGOUT</button></div>`}
+function tTools(){tTools0();const ab=$('ab');if(ab){ab.insertAdjacentHTML('afterbegin',PH.cardHTML());PH.refresh()}}
 function bkCopy(){const t=JSON.stringify({cd:CD,ed:ED,dl:DL,pa:PA,xp:XP,cap:CAP,fq:FQ,sz:SZ,salt:SALT}),e=$('bkt');e.value=t;e.select();try{navigator.clipboard.writeText(t).then(()=>toast('Copied ✓')).catch(()=>toast('Text selected, copy it'))}catch(x){toast('Text selected, copy it')}}
 function bkRestore(){try{const d=JSON.parse($('bkt').value);CD=d.cd||[];ED=d.ed||{};DL=d.dl||[];PA=d.pa||{};XP=d.xp||[];CAP=+d.cap||92;FQ=+d.fq||20;SZ=+d.sz||400;SALT=d.salt||'a';svA();location.reload()}catch(e){toast('Invalid backup text')}}
 function adReset(){['dd_cards','dd_ed','dd_dl','dd_pa','dd_xp','dd_cap','dd_fq','dd_sz','dd_salt'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}
@@ -2651,6 +2823,7 @@ let _debA;function debA(){clearTimeout(_debA);_debA=setTimeout(()=>{if(typeof aL
 ['home','modes','teams','fpage','settings','aucSetup','aucView','soldView','render','result','admin','loginView','sim','pens','eraPick','openAch','openHistory','bo3Swap','seriesFinal'].forEach(n=>{const f=window[n];window[n]=function(){SCR=n;const r=f.apply(this,arguments);if(document.documentElement.classList.contains('full'))enh(n,arguments);return r}});
 try{document.body.dataset.scr='home'}catch(e){}
 home();
+try{PH.init()}catch(e){console.error(e)}
 /* ---- responsive fit helpers (reel height, home hero zoom, pitch rows) ---- */
 (function(){
   function fitUI(){
