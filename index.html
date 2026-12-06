@@ -1473,6 +1473,48 @@ body.dd-live #ddlive{opacity:1}
 .rev-mini .hx-card .hx-fm,.rev-mini .hx-card .hx-fg{display:none}
 .rev-mini .rcx{aspect-ratio:146/216;background-size:contain;background-repeat:no-repeat;background-position:center}
 
+/* v9.1 — FC-style club -> position -> player draft pick */
+.rev-team{display:flex;align-items:center;gap:10px;margin-top:7px;padding:6px 14px;border-radius:14px;background:rgba(15,23,42,.6);border:1px solid rgba(148,163,184,.25);opacity:0;transform:translateY(10px);transition:.35s;width:max-content;max-width:min(340px,88vw);overflow:hidden}
+.rev-team.on{opacity:1;transform:none}
+.rev-team .rev-team-crest{font-size:34px;line-height:1;flex:none;display:flex;align-items:center}
+.rev-team .rev-team-crest .cr{width:1.05em;height:1.2em}
+.rev-team .rev-team-crest img{width:36px;height:36px;object-fit:contain}
+.rev-team>div{flex:1 1 auto;min-width:0}
+.rev-team b{display:block;font-size:1.05rem;font-weight:900;font-style:italic;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev-team small{font-size:.62rem;font-weight:800;letter-spacing:.18em;color:#94a3b8}
+.rev-reel.done{opacity:0;transform:scale(.94);pointer-events:none;transition:.3s}
+.rev-optrow{display:flex;gap:10px;justify-content:center;margin-top:12px;opacity:0;transform:translateY(14px);transition:.4s;max-width:100%}
+.rev-optrow.on{opacity:1;transform:none}
+.rev-opt{width:min(27vw,100px);display:flex;flex-direction:column;gap:4px;padding:0;border:2px solid rgba(148,163,184,.3);border-radius:14px;background:linear-gradient(180deg,rgba(30,41,59,.85),rgba(8,14,32,.92));overflow:hidden;transition:transform .15s,border-color .2s,box-shadow .2s;text-align:center}
+.rev-opt:active{transform:scale(.96)}
+.rev-opt.sel{border-color:#facc15;box-shadow:0 0 26px rgba(250,204,21,.55);transform:translateY(-6px) scale(1.04)}
+.rev-opt.dim{opacity:.22;filter:grayscale(.8)}
+.rev-opt-pic{position:relative;width:100%;aspect-ratio:146/216;background-size:contain;background-repeat:no-repeat;background-position:center}
+.rev-opt-gen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(160deg,var(--c1),var(--c2) 52%,var(--c3));color:var(--tx);overflow:hidden}
+.rev-opt-gen:before{content:"";position:absolute;inset:4px;border-radius:9px;background:repeating-linear-gradient(60deg,rgba(255,255,255,.12) 0 5px,transparent 5px 13px)}
+.rev-opt-gen .ro-ovr{position:relative;font-size:1.55rem;font-weight:900;font-style:italic;line-height:.88}
+.rev-opt-gen .ro-ovr small{display:block;font-size:.5rem;letter-spacing:.2em;font-style:normal}
+.rev-opt-gen .ro-flag{position:relative;font-size:1.5rem;line-height:1}
+.rev-opt-gen .ro-flag img{width:26px;height:18px;object-fit:contain}
+.rev-opt-gen .ro-nm{position:relative;font-size:.56rem;font-weight:900;padding:0 3px;line-height:1.05;text-transform:uppercase;max-height:2.2em;overflow:hidden}
+.rev-opt-nm{font-size:.66rem;font-weight:900;line-height:1.05;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev-opt-sub{font-size:.5rem;font-weight:800;letter-spacing:.06em;color:#94a3b8;padding:0 3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev-tap{position:relative;margin-top:8px;font-size:.62rem;font-weight:900;letter-spacing:.28em;color:#67e8f9;opacity:0;transition:.3s;text-align:center}
+.rev-tap.on{opacity:1;animation:revTapHint 1.4s ease-in-out infinite}
+@keyframes revTapHint{0%,100%{opacity:.4}50%{opacity:1}}
+@media (max-height:680px){
+ .rev-opt{width:min(25vw,90px)}
+ .rev-team b{font-size:.95rem}
+ .rev-optrow{margin-top:6px;gap:8px}
+ .rev-tap{margin-top:4px}
+}
+.rev-respin{position:absolute;top:16px;left:16px;z-index:7;padding:7px 13px;border-radius:999px;border:1px solid rgba(250,204,21,.45);background:rgba(15,23,42,.72);color:#facc15;font-size:.68rem;font-weight:900;letter-spacing:.14em}
+.rev-respin:disabled{opacity:.35;color:#94a3b8;border-color:rgba(148,163,184,.25)}
+/* in-app update pill */
+.dd-upd{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 78px);z-index:70;display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;background:linear-gradient(180deg,#fde047,#ca8a04);color:#111;font:900 .78rem "Barlow Condensed",Arial,sans-serif;letter-spacing:.08em;box-shadow:0 8px 26px rgba(250,204,21,.45);animation:ddUpdPulse 1.8s ease-in-out infinite;border:0}
+.dd-upd span{font-size:1rem;line-height:1}
+@keyframes ddUpdPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
 /* harder penalty */
 .pen-keeper{position:absolute;top:50%;left:50%;width:34px;height:34px;transform:translate(-50%,-50%);font-size:30px;line-height:1;filter:drop-shadow(0 0 8px rgba(0,0,0,.6));transition:transform .35s ease,left .35s ease}
 .pen-keeper.dive-l{transform:translate(-135%,-50%) rotate(-24deg)}
@@ -3655,7 +3697,7 @@ go=function(){
         else if(g.mode==='SNAKE'){g.pickNo=0}
         else if(g.mode==='LOCK'){g._lockSet=false}
         if(g.mode==='CHAOS9'){g._chaos=null;g._chaosRound=null;g.lockPos=null}
-        if(g.mode==='REVEAL'){g._lastRev=null;g._lastTwist=null;g.revLock=null}
+        if(g.mode==='REVEAL'){g._lastRev=null;g._lastTwist=null;g.revLock=null;REV_STATE=null}
         if(g.mode==='INJ'){g._injDone=false;g.injMsg=''}
         if(document.body.dataset.scr==='match')render();
       }
@@ -3668,8 +3710,8 @@ go=function(){
 const _v9Render=render;
 render=function(){
   try{
-    if(REV_BUSY&&!document.getElementById('revstage')){REV_BUSY=false;ddRevClear();if(g)g.busy=false}
-    if(g&&g.mode!=='REVEAL'&&REV_BUSY){REV_BUSY=false;ddRevClear()}
+    if(REV_BUSY&&!document.getElementById('revstage')){REV_BUSY=false;ddRevClear();REV_STATE=null;if(g)g.busy=false}
+    if(g&&g.mode!=='REVEAL'&&REV_BUSY){REV_BUSY=false;ddRevClear();REV_STATE=null}
     if(g&&V9MODES.includes(g.mode)){
       ddLiveSet(g.mode==='REVEAL'||g.mode==='CHAOS9');
       if(g.mode==='SHIFT'&&!g.ssMap)ddBuildShiftMap();
@@ -3831,7 +3873,6 @@ advance=function(){
       g.t=g.t^1;
       return render();
     }
-    if(g&&g.mode==='REVEAL'){g._lastRev=null;g._lastTwist=null}
     if(g&&g.mode==='INJ'&&g.t===1&&!g._injDone&&g.r%3===0){
       g._injDone=true;
       const all=[];[0,1].forEach(q=>g.L[q].forEach(x=>{if(x)all.push(x)}));
@@ -3891,8 +3932,8 @@ modeStatsHTML=function(){
   return _v9Stats.apply(this,arguments);
 };
 
-/* ---------- REVEAL SPIN engine ---------- */
-let REV_TIMERS=[],REV_BUSY=false;
+/* ---------- REVEAL SPIN engine (v9.1 — FC-style club -> position -> player pick) ---------- */
+let REV_TIMERS=[],REV_BUSY=false,REV_STATE=null;
 function ddRevClear(){REV_TIMERS.forEach(clearTimeout);REV_TIMERS=[]}
 function ddRevLater(fn,ms){REV_TIMERS.push(setTimeout(fn,ms))}
 const DD_TWISTS=[
@@ -3903,68 +3944,175 @@ const DD_TWISTS=[
   {k:'JACKPOT',name:'JACKPOT',desc:'+8 OVR, 20% injury risk',col:'#4ade80',apply:(x,p)=>{x.o=v9clamp(x.o+8);if(Math.random()<.2)x.o=v9clamp(x.o-6)}},
   {k:'CURSE',name:'CURSED CARD',desc:'−5 OVR but +2 re-spins',col:'#f472b6',apply:(x,p)=>{x.o=v9clamp(x.o-5);g.rr[p]=Math.min(9,(g.rr[p]||0)+2)}}
 ];
+function ddRevShuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function ddRevBest(st){if(!st||!st.cands||!st.cands.length)return -1;let bi=0;st.cands.forEach((x,i)=>{if(x.o>st.cands[bi].o)bi=i});return bi}
+function ddRevOptCard(x){
+  const c=CM[x.id];
+  if(c)return `<div class="rev-opt-pic pcb pc${c.id}"></div>`;
+  let t;try{t=tierC(x.o)}catch(e){t=['#64748b','#334155','#0f172a','#fff']}
+  return `<div class="rev-opt-pic rev-opt-gen" style="--c1:${t[0]};--c2:${t[1]};--c3:${t[2]};--tx:${t[3]}">
+    <div class="ro-ovr">${x.o}<small>${x.p}</small></div>
+    <div class="ro-flag">${fl(x.c)}</div>
+    <div class="ro-nm">${ev(x.n)}</div>
+  </div>`;
+}
+function ddRevChoose(i){
+  const st=REV_STATE;if(!st||st.picked)return null;
+  const x=st.cands[i];if(!x)return null;
+  st.picked=true;st.pick=i;
+  try{st.tw.apply(x,g.t)}catch(e){console.error(e)}
+  g._lastRev=x;g._lastTwist=st.tw;
+  return x;
+}
+function ddRevShowCard(token){
+  const st=REV_STATE;if(!st||!st.picked||!g)return;
+  const x=g._lastRev;if(!x)return;
+  const tw=st.tw,back=localStorage.getItem('dd_revback');
+  const card=CM[x.id]?rareCard(x):cardAs(x,CSKIN);
+  const wrap=$('revwrap');if(!wrap)return;
+  wrap.innerHTML=`<div class="rev-card" id="revcard">
+    <div class="rev-face front">${card}</div>
+    <div class="rev-face back" ${back?`style="background-image:url(${back})"`:''}>${back?'':'<div class="rev-backlogo">DD</div>'}</div>
+    <div class="rev-shine"></div>
+  </div>`;
+  wrap.classList.add('on');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(token!==SCRTOKEN||!REV_BUSY)return;const c=$('revcard');if(c)c.classList.add('on')}));
+  const nm=$('revname'),mt=$('revmeta'),tw2=$('revtwist'),cta=$('revcta');
+  if(nm)nm.textContent=ev(x.n);
+  if(mt)mt.textContent=`${x.p} • ${x.o} OVR • ${ev(x.c)} ${x.y}`;
+  if(tw2){tw2.textContent=`${tw.name} • ${tw.desc}`;tw2.style.background=tw.col+'22';tw2.style.color=tw.col;tw2.style.border='1px solid '+tw.col+'66'}
+  const stage=$('revstage');
+  setTimeout(()=>{if(!REV_BUSY||token!==SCRTOKEN)return;if(stage)burst(stage,tw.col,36);sfx('sold');hv([20,45,20])},260);
+  setTimeout(()=>{if(!REV_BUSY||token!==SCRTOKEN)return;if(nm)nm.classList.add('on');if(mt)mt.classList.add('on');if(tw2)tw2.classList.add('on');if(cta)cta.classList.add('on');confetti(tw.col,55)},1150);
+  ddRevLater(()=>{if(REV_BUSY&&token===SCRTOKEN)ddRevFinish()},11500);
+}
+function ddRevPick(i){
+  if(!REV_BUSY)return;
+  const st=REV_STATE;if(!st||st.picked)return;
+  const x=ddRevChoose(i);if(!x)return;
+  const token=st.token;
+  const rb=$('revrespin');if(rb){rb.disabled=true;rb.style.pointerEvents='none'}
+  document.querySelectorAll('.rev-opt').forEach((el,k)=>{el.disabled=true;el.classList.toggle('sel',k===i);el.classList.toggle('dim',k!==i)});
+  setTimeout(()=>{
+    const row=$('revoptrow'),tp=$('revtap'),pb=$('revposbox'),tm=$('revteam');
+    if(row)row.style.display='none';if(tp)tp.style.display='none';if(pb)pb.style.display='none';if(tm)tm.style.display='none';if(rb)rb.style.display='none';
+  },380);
+  ddRevLater(()=>{if(REV_BUSY&&token===SCRTOKEN)ddRevShowCard(token)},430);
+}
 function ddRevealTurn(re){
   if(!g||g.busy||REV_BUSY)return;
-  if(re){if(!g.cur&&(!g.rr||g.rr[g.t]<1))return;if(g.rr[g.t]<1)return;g.rr[g.t]--}
-  const p=g.t,token=SCRTOKEN;
-  let elig=eligibleTeams(p);
-  if(g.revLock)elig=elig.filter(s=>s.pl.some(x=>x.p===g.revLock&&!taken(x)&&validSlots(p,x).length));
-  if(!elig.length&&g.revLock){g.revLock=null;elig=eligibleTeams(p)}
-  if(!elig.length){toast('No eligible teams left — try a re-spin');return}
-  const team=weightedPick(elig);
-  let cand=team.pl.filter(x=>!taken(x)&&validSlots(p,x).length);
-  if(g.revLock){const f=cand.filter(x=>x.p===g.revLock);if(f.length)cand=f}
-  if(!cand.length){toast('No valid player in that club — spin again');return}
-  const x=Object.assign({},cand[Math.floor(Math.random()*cand.length)]);
+  const p=g.t;
+  if(re){if(!g.rr||(g.rr[p]||0)<1)return;g.rr[p]--}
+  const slots=SL(p);
+  const need=slots.map((pos,i)=>({pos,i})).filter(a=>!g.L[p][a.i]);
+  if(!need.length){toast('Squad is full');return}
+  let lock=g.revLock||null;
+  const fits=x=>!taken(x)&&need.some(a=>a.pos===x.p&&validSlots(p,x).includes(a.i));
+  let clubs=DB.filter(s=>s.pl.some(fits));
+  if(lock){
+    const lc=clubs.filter(s=>s.pl.some(x=>x.p===lock&&fits(x)));
+    if(lc.length)clubs=lc;else{g.revLock=null;lock=null}
+  }
+  if(!clubs.length){
+    const any=DB.flatMap(s=>s.pl).filter(x=>!taken(x)&&validSlots(p,x).length);
+    if(!any.length){toast('No players left — try a re-spin');return}
+    const sx=Object.assign({},any[Math.floor(Math.random()*any.length)]);
+    const sslot=need.find(a=>validSlots(p,sx).includes(a.i));
+    if(!sslot){toast('No slot for this position');return}
+    const stw=DD_TWISTS[Math.floor(Math.random()*DD_TWISTS.length)];
+    REV_STATE={p,token:0,team:{n:sx.c,y:sx.y,c:sx.c,pl:[sx]},pos:sx.p,slot:sslot.i,cands:[sx],tw:stw,picked:false};
+    return ddRevMount(REV_STATE,need);
+  }
+  const optsFor=s=>s.pl.filter(x=>!taken(x)&&fits(x)&&(!lock||x.p===lock));
+  const rich=clubs.filter(s=>{const o=optsFor(s),by={};o.forEach(x=>by[x.p]=(by[x.p]||0)+1);return Object.values(by).some(n=>n>=2)});
+  const team=weightedPick(rich.length?rich:clubs);
+  if(!team){toast('No club found — spin again');return}
+  let opts=optsFor(team);
+  const by={};opts.forEach(x=>by[x.p]=(by[x.p]||0)+1);
+  const multi=Object.keys(by).filter(k=>by[k]>=2);
+  const keys=Object.keys(by);
+  let pos=multi.length?multi[Math.floor(Math.random()*multi.length)]:keys[Math.floor(Math.random()*Math.max(1,keys.length))];
+  if(!pos){toast('No valid player in that club — spin again');return}
+  const slot=need.find(a=>a.pos===pos&&opts.some(x=>validSlots(p,x).includes(a.i)));
+  if(!slot){toast('No slot for that position — spin again');return}
+  let cands=opts.filter(x=>x.p===pos&&validSlots(p,x).includes(slot.i));
+  if(!cands.length){toast('No cards left — spin again');return}
+  cands=ddRevShuffle(cands).slice(0,3).map(x=>Object.assign({},x));
   g.revLock=null;
   const tw=DD_TWISTS[Math.floor(Math.random()*DD_TWISTS.length)];
-  try{tw.apply(x,p)}catch(e){console.error(e)}
-  g._lastRev=x;g._lastTwist=tw;
+  REV_STATE={p,token:0,team,pos,slot:slot.i,cands,tw,picked:false};
+  ddRevMount(REV_STATE,need);
+}
+function ddRevMount(st,need){
+  const {team,pos,cands,tw}=st;
   REV_BUSY=true;g.busy=true;g.cur=null;g.sel=null;g.sh=1;
-  const back=localStorage.getItem('dd_revback');
-  const N=16,items=[];for(let i=0;i<N;i++){const s=pool('ALL')[Math.floor(Math.random()*pool('ALL').length)];items.push(s)}
+  const N=16,items=[];
+  for(let i=0;i<N;i++){const all=pool('ALL');items.push(all[Math.floor(Math.random()*all.length)])}
   items[items.length-1]=team;
   const reel=items.map(s=>`<div class="rev-item"><span class="crest">${fl(s.c)}</span><span class="cname">${ev(s.n)}</span><span class="cyear">${ev(String(s.y))}</span></div>`).join('');
-  const card=CM[x.id]?rareCard(x):cardAs(x,CSKIN);
+  const optHTML=cands.map((x,i)=>`<button class="rev-opt" onclick="ddRevPick(${i})" aria-label="${ev(x.n)}">
+    ${ddRevOptCard(x)}
+    <div class="rev-opt-nm">${ev(x.n.split(' ').pop())}</div>
+    <div class="rev-opt-sub">${ev(x.c)} • ${x.p}</div>
+  </button>`).join('');
   app(`<div class="rev-stage" id="revstage">
     <div class="rev-scan"></div><div class="rev-halo"></div><div class="rev-flash" id="revflash"></div>
     <div class="rev-eyebrow" id="revebrow">CLUB REVEAL</div>
-    <div class="rev-reel"><div class="rev-track" id="revtrack" style="transition:transform 1.35s cubic-bezier(.08,.82,.12,1)">${reel}</div></div>
-    <div class="rev-posbox"><div class="rev-pos" id="revpos">${x.p}</div><div class="rev-subpos" id="revsub">POSITION REVEALED</div></div>
-    <div class="rev-cardwrap" id="revwrap"><div class="rev-card" id="revcard">
-      <div class="rev-face front">${card}</div>
-      <div class="rev-face back" ${back?`style="background-image:url(${back})"`:''}>${back?'':'<div class="rev-backlogo">DD</div>'}</div>
-      <div class="rev-shine"></div>
-    </div></div>
-    <div class="rev-name" id="revname">${ev(x.n)}</div>
-    <div class="rev-meta" id="revmeta">${x.p} • ${x.o} OVR • ${ev(x.c)} ${x.y}</div>
-    <div class="rev-twist" id="revtwist" style="background:${tw.col}22;color:${tw.col};border:1px solid ${tw.col}66">${tw.name} • ${tw.desc}</div>
+    <div class="rev-reel" id="revreel"><div class="rev-track" id="revtrack" style="transition:transform 1.2s cubic-bezier(.08,.82,.12,1)">${reel}</div></div>
+    <div class="rev-team" id="revteam"><span class="rev-team-crest">${fl(team.c)}</span><div class="min-w-0"><b>${ev(team.n)}</b><small>${ev(team.c)} • ${team.y}</small></div></div>
+    <div class="rev-posbox" id="revposbox"><div class="rev-pos" id="revpos">${pos}</div><div class="rev-subpos" id="revsub">${ddPosName(pos)}</div></div>
+    <div class="rev-optrow" id="revoptrow">${optHTML}</div>
+    <div class="rev-tap" id="revtap">TAP A CARD TO DRAFT</div>
+    <div class="rev-cardwrap" id="revwrap"></div>
+    <div class="rev-name" id="revname"></div>
+    <div class="rev-meta" id="revmeta"></div>
+    <div class="rev-twist" id="revtwist"></div>
+    <button class="rev-respin" id="revrespin" onclick="ddRevRespin()">RE-SPIN ${(g.rr&&g.rr[g.t])||0}</button>
     <button class="rev-skip" onclick="ddRevSkip()">SKIP</button>
-    <button class="rev-cta" id="revcta" onclick="ddRevFinish()">PLACE HIM →</button>
+    <button class="rev-cta" id="revcta" onclick="ddRevFinish()">ADD TO SQUAD →</button>
   </div>`);
+  const token=SCRTOKEN;st.token=token;
   const ok=()=>token===SCRTOKEN&&REV_BUSY;
-  ddRevLater(()=>{if(!ok())return;const tr=$('revtrack');if(tr)tr.style.transform=`translateY(${-(N-1)*132}px)`},80);
-  ddRevLater(()=>{if(!ok())return;const e=$('revebrow');if(e)e.textContent='POSITION REVEAL';const pz=$('revpos');if(pz)pz.classList.add('on');const sb=$('revsub');if(sb){sb.textContent=ddPosName(x.p);sb.classList.add('on')}const flx=$('revflash');if(flx){flx.classList.add('on');setTimeout(()=>flx.classList.remove('on'),450)}sfx('bid')},1500);
-  ddRevLater(()=>{if(!ok())return;const e=$('revebrow');if(e)e.textContent='PLAYER REVEAL';const w=$('revwrap'),c=$('revcard');if(w)w.classList.add('on');if(c)c.classList.add('on');burst(document.querySelector('.rev-stage'),tw.col,36);sfx('sold');hv([20,45,20])},2450);
-  ddRevLater(()=>{if(!ok())return;const nm=$('revname'),mt=$('revmeta'),tw2=$('revtwist'),cta=$('revcta');if(nm)nm.classList.add('on');if(mt)mt.classList.add('on');if(tw2)tw2.classList.add('on');if(cta)cta.classList.add('on');confetti(tw.col,55)},3400);
-  ddRevLater(()=>{if(ok())ddRevFinish()},9000);
+  ddRevLater(()=>{if(!ok())return;const tr=$('revtrack');if(tr)tr.style.transform=`translateY(${-(N-1)*132}px)`},120);
+  ddRevLater(()=>{if(!ok())return;const rl=$('revreel');if(rl){rl.classList.add('done');setTimeout(()=>{if(rl)rl.style.display='none'},360)}const tm=$('revteam');if(tm)tm.classList.add('on');sfx('bid')},1700);
+  ddRevLater(()=>{if(!ok())return;const e=$('revebrow');if(e)e.textContent='POSITION REVEAL';const pz=$('revpos');if(pz)pz.classList.add('on');const sb=$('revsub');if(sb){sb.textContent='PICK A '+ddPosName(pos);sb.classList.add('on')}const flx=$('revflash');if(flx){flx.classList.add('on');setTimeout(()=>flx.classList.remove('on'),450)}},2150);
+  ddRevLater(()=>{if(!ok())return;const row=$('revoptrow');if(row)row.classList.add('on');const tp=$('revtap');if(tp)tp.classList.add('on')},2600);
+  ddRevLater(()=>{if(ok()&&REV_STATE&&!REV_STATE.picked){const bi=ddRevBest(REV_STATE);if(bi>=0)ddRevPick(bi)}},12000);
 }
 function ddPosName(p){
   return {GK:'GOALKEEPER',CB:'CENTRE BACK',LB:'LEFT BACK',RB:'RIGHT BACK',DM:'DEFENSIVE MID',CM:'CENTRE MID',AM:'ATTACKING MID',LM:'LEFT MID',RM:'RIGHT MID',ST:'STRIKER',LW:'LEFT WING',RW:'RIGHT WING'}[p]||p;
 }
-function ddRevSkip(){if(REV_BUSY)ddRevFinish()}
+function ddRevRespin(){
+  if(!REV_BUSY||!g)return;
+  if((g.rr[g.t]||0)<1){toast('No re-spins left');return}
+  REV_BUSY=false;g.busy=false;ddRevClear();REV_STATE=null;
+  ddRevealTurn(1);
+}
+function ddRevSkip(){
+  if(!REV_BUSY)return;
+  const st=REV_STATE;
+  if(st&&!st.picked){const bi=ddRevBest(st);if(bi>=0)return ddRevPick(bi)}
+  ddRevFinish();
+}
 function ddRevFinish(){
   if(!REV_BUSY||!g)return;
+  const st=REV_STATE;
+  if(st&&!st.picked){
+    const bi=ddRevBest(st);
+    if(bi<0){REV_BUSY=false;ddRevClear();REV_STATE=null;g.busy=false;render();return}
+    ddRevChoose(bi);
+  }
   REV_BUSY=false;ddRevClear();
-  const x=g._lastRev,stage=$('revstage');
-  g.busy=false;
+  const x=g._lastRev,slot=st?st.slot:null;
+  REV_STATE=null;g.busy=false;
   if(!x){render();return}
-  const team={n:x.c,y:x.y,c:x.c,pl:[x]};
-  g.cur=team;g.sel=x.id;g.sh=0;
-  render();
-  setTimeout(()=>{const el=document.querySelector('.pitch');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},120);
+  if(slot!=null&&!g.L[g.t][slot]&&validSlots(g.t,x).includes(slot)){
+    placeAt(g.t,slot,x);
+  }else{
+    g.cur={n:x.c,y:x.y,c:x.c,pl:[x]};g.sel=x.id;g.sh=0;render();
+  }
 }
-window.ddRevealTurn=ddRevealTurn;window.ddRevFinish=ddRevFinish;window.ddRevSkip=ddRevSkip;
+window.ddRevealTurn=ddRevealTurn;window.ddRevFinish=ddRevFinish;window.ddRevSkip=ddRevSkip;window.ddRevRespin=ddRevRespin;
 
 /* ---------- spin hook: reveal mode ---------- */
 const _v9Spin=spin;
@@ -3977,6 +4125,48 @@ spin=function(re){
 try{ddLiveSet(SET.live!==false)}catch(e){}
 
 /* ---------- settings: live background toggle ---------- */
+
+/* ---------- v9.1 in-app updater ---------- */
+const DD_APP_VER='9.1';
+function ddVerCmp(a,b){
+  const pa=String(a).split('.').map(n=>parseInt(n,10)||0);
+  const pb=String(b).split('.').map(n=>parseInt(n,10)||0);
+  const n=Math.max(pa.length,pb.length);
+  for(let i=0;i<n;i++){const x=pa[i]||0,y=pb[i]||0;if(x!==y)return x>y?1:-1}
+  return 0;
+}
+let ddUpdBusy=false;
+async function ddCheckUpdate(){
+  if(ddUpdBusy)return;ddUpdBusy=true;
+  try{
+    const r=await fetch('https://raw.githubusercontent.com/Naoya12346/draft-duel-web/main/version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const j=await r.json();
+    if(!j||!j.version||ddVerCmp(j.version,DD_APP_VER)<=0)return;
+    if(document.getElementById('ddUpdBtn'))return;
+    const b=document.createElement('button');
+    b.id='ddUpdBtn';b.className='dd-upd';
+    b.innerHTML='<span>⬆</span><b>UPDATE '+ev(j.version)+'</b>';
+    b.onclick=()=>ddRunUpdate(j);
+    document.body.appendChild(b);
+  }catch(e){}finally{ddUpdBusy=false}
+}
+function ddRunUpdate(j){
+  const C=window.Capacitor;
+  const P=C&&C.Plugins&&C.Plugins.AppUpdater;
+  if(P&&P.install){
+    toast('Downloading update…');
+    P.install({url:j.apk}).catch(err=>{
+      const m=String(err&&err.message||err);
+      if(m.indexOf('allow_install')>=0)toast('Allow installs for Draft Duel, then tap UPDATE again');
+      else toast('Update failed — opening download page');
+    });
+  }else{
+    window.open(j.page||'https://github.com/Naoya12346/draft-duel-web/releases/latest','_blank');
+  }
+}
+setTimeout(ddCheckUpdate,2500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(ddCheckUpdate,800)});
 </script><script>
 /* ===== DRAFT DUEL v8.2 MUSIC PLAYER (your own songs, saved on device) ===== */
 (function(){

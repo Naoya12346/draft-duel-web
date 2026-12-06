@@ -15,6 +15,11 @@ jobs:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       CI: 1
+      ANDROID_KS_PATH: ${{ runner.temp }}/draftduel-release.p12
+      ANDROID_KS_B64: ${{ secrets.ANDROID_KS_B64 }}
+      ANDROID_KS_PASS: ${{ secrets.ANDROID_KS_PASS }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,25 +48,61 @@ jobs:
         run: npm ci
 
       - name: Prepare web assets
-        run: mkdir -p www && cp index.html www/index.html
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          cp version.json www/version.json
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Build debug APK
+      - name: Add native updater plugin
         run: |
-          chmod +x android/gradlew
-          cd android && ./gradlew assembleDebug --no-daemon
+          PKG=com/draftduel/web
+          mkdir -p "android/app/src/main/java/$PKG"
+          mkdir -p android/app/src/main/res/xml
+          cp "native/apk/AppUpdaterPlugin.java" "android/app/src/main/java/$PKG/"
+          cp "native/apk/MainActivity.java" "android/app/src/main/java/$PKG/MainActivity.java"
+          cp "native/apk/file_paths.xml" android/app/src/main/res/xml/file_paths.xml
+          python3 native/apk/patch_manifest.py
+          python3 native/apk/patch_gradle.py
 
-      - name: Upload APK
+      - name: Decode release keystore
+        run: |
+          echo "$ANDROID_KS_B64" | base64 -d > "$ANDROID_KS_PATH"
+          test -s "$ANDROID_KS_PATH"
+
+      - name: Build signed release APK
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+'; then VERSION="9.1"; fi
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleRelease --no-daemon \
+            -PddVersionCode=${{ github.run_number }} \
+            -PddVersionName="$VERSION"
+
+      - name: Package + verify APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/DraftDuel.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs dist/DraftDuel.apk
+          ls -lh dist/DraftDuel.apk
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: draft-duel-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: draft-duel-release-apk
+          path: dist/DraftDuel.apk
           if-no-files-found: error
 
       - name: Attach APK to tag release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Draft Duel ${{ github.ref_name }}
+          files: dist/DraftDuel.apk
+          draft: false
+          prerelease: false
+          generate_release_notes: true
