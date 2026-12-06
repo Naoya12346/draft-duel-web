@@ -15,7 +15,7 @@ jobs:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       CI: 1
-      ANDROID_KS_PATH: ${{ runner.temp }}/draftduel-release.p12
+      ANDROID_KS_PATH: ${{ github.workspace }}/draftduel-release.p12
       ANDROID_KS_B64: ${{ secrets.ANDROID_KS_B64 }}
       ANDROID_KS_PASS: ${{ secrets.ANDROID_KS_PASS }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
