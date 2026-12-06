@@ -3321,71 +3321,15 @@ sim=function(){
 };
 
 /* =====================================================================
-   DRAFT DUEL v7 — NEW MODES: TOURNAMENT · CAREER · FANTASY · CO-OP
-   All modes run against a generated AI squad so a single player can
-   enjoy progression without a second person.
+   DRAFT DUEL v8 — TOURNAMENT · CAREER · FANTASY · DUO CLASH
+   Every mode is local two-player on one phone. No AI anywhere.
    ===================================================================== */
 Object.assign(MODES,{
-  TOUR:{name:'TOURNAMENT',icon:'T',desc:'Draft your XI, then beat 3 AI squads in a knockout cup.',diff:'MEDIUM',tag:'NEW'},
-  CAREER:{name:'CAREER',icon:'R',desc:'A 4-match season against AI. Win games, earn coins, climb.',diff:'MEDIUM',tag:'NEW'},
-  FANTASY:{name:'FANTASY',icon:'F',desc:'Draft a squad, then score fantasy points vs the AI dream team.',diff:'EASY',tag:'NEW'},
-  COOP:{name:'CO-OP vs AI',icon:'U',desc:'Both players build ONE shared squad, then face a strong AI side.',diff:'MEDIUM',tag:'NEW'}
+  TOUR:{name:'TOURNAMENT',icon:'T',desc:'Two players draft, then a 3-match series decides the champion.',diff:'MEDIUM',tag:'2P'},
+  CAREER:{name:'CAREER',icon:'R',desc:'A 4-match season for two players. Most wins takes the trophy.',diff:'MEDIUM',tag:'2P'},
+  FANTASY:{name:'FANTASY',icon:'F',desc:'Both players draft, then fantasy points decide the winner.',diff:'EASY',tag:'2P'},
+  COOP:{name:'DUO CLASH',icon:'U',desc:'Two players, one phone. Draft your XI and face off.',diff:'EASY',tag:'2P'}
 });
-
-/* ---- AI squad generation ---- */
-function ddAIteam(){
-  const s=DB[Math.floor(Math.random()*DB.length)];
-  return {n:s.n+' XI',c:s.c,y:s.y};
-}
-function ddBuildAI(fm,target){
-  const pos=FM[fm]?FM[fm].flat():FM['4-3-3'].flat();
-  const used=new Set(),L=Array(11).fill(null),all=[];
-  DB.forEach(sq=>sq.pl.forEach(x=>all.push(x)));
-  pos.forEach((p,i)=>{
-    let cands=all.filter(x=>!used.has(x.id)&&(AC[p]||[p]).includes(x.p));
-    if(!cands.length)cands=all.filter(x=>!used.has(x.id));
-    if(!cands.length)return;
-    cands.sort((a,b)=>Math.abs(a.o-target)-Math.abs(b.o-target));
-    const pick=cands[Math.floor(Math.random()*Math.min(3,cands.length))];
-    if(pick){L[i]={...pick};used.add(pick.id);}
-  });
-  return L;
-}
-/* AI fills exactly one slot for its side during the draft */
-function ddAIPlaceOne(p){
-  if(!g||!g.L||!g.L[p])return false;
-  const pos=FM[g.f[p]]?FM[g.f[p]].flat():FM['4-3-3'].flat();
-  const empties=pos.map((q,k)=>[q,k]).filter(a=>!g.L[p][a[1]]);
-  if(!empties.length)return false;
-  const all=[];DB.forEach(sq=>sq.pl.forEach(x=>{if(!g.used.has(x.id))all.push(x)}));
-  const cands=all.filter(x=>empties.some(([q])=>(AC[q]||[q]).includes(x.p)));
-  if(!cands.length)return false;
-  cands.sort((a,b)=>b.o-a.o);
-  const pick=cands[Math.floor(Math.random()*Math.min(5,cands.length))];
-  const slot=pos.findIndex((q,k)=>!g.L[p][k]&&(AC[q]||[q]).includes(pick.p));
-  if(slot<0)return false;
-  g.L[p][slot]={...pick};g.lock[p].add(slot);g.used.add(pick.id);
-  return true;
-}
-
-/* ---- advance override: AI draft + co-op shared XI ---- */
-const _ddAdv=advance;
-advance=function(){
-  try{
-    if(g&&g.ai){
-      const f0=g.L[0].filter(Boolean).length,f1=g.L[1].filter(Boolean).length;
-      if(f1<f0)ddAIPlaceOne(1);
-      if(g.L[0].every(Boolean)&&g.L[1].every(Boolean))return endDraft();
-      if(!g.L[0].every(Boolean)){g.t=0;g.r=f0+1;g.cur=null;g.sel=null;return render();}
-      return endDraft();
-    }
-    if(g&&g.coop){
-      if(g.L[0].every(Boolean))return endDraft();
-      g.t=0;g.r=g.L[0].filter(Boolean).length+1;g.cur=null;g.sel=null;return render();
-    }
-  }catch(e){console.error(e)}
-  return _ddAdv.apply(this,arguments);
-};
 
 /* ---- endDraft override ---- */
 const _ddEnd=endDraft;
@@ -3402,157 +3346,103 @@ seriesFinal=function(w){
   return _ddSeries.apply(this,arguments);
 };
 
-/* ---- go() override: set campaign metadata ---- */
+/* ---- go() override: two-player campaign metadata ---- */
 const _ddGo=go;
 go=function(){
   const r=_ddGo.apply(this,arguments);
   try{
     if(g){
-      if(g.mode==='TOUR'){g.camp={mode:'TOUR',round:1,max:3,wins:0,losses:0};g.ai=true;}
-      else if(g.mode==='CAREER'){g.camp={mode:'CAREER',round:1,max:4,wins:0,losses:0};g.ai=true;}
-      else if(g.mode==='COOP'){g.camp={mode:'COOP',round:1,max:3,wins:0,losses:0};g.coop=true;g.coopNames=[g.n[0],g.n[1]];g.t=0;render();}
-      else if(g.mode==='FANTASY'){g.camp={mode:'FANTASY'};g.ai=true;}
+      if(g.mode==='TOUR'){g.camp={mode:'TOUR',round:1,max:3,wins:[0,0],draws:0};}
+      else if(g.mode==='CAREER'){g.camp={mode:'CAREER',round:1,max:4,wins:[0,0],draws:0};}
+      else if(g.mode==='FANTASY'){g.camp={mode:'FANTASY'};}
+      else if(g.mode==='COOP'){g.rr=[2,2];}
+      if(g.camp&&document.body.dataset.scr==='match')render();
     }
   }catch(e){console.error(e)}
   return r;
 };
 
-/* ---- formation: AI modes skip the P2 formation picker ---- */
-const _ddFgo=fgo;
-fgo=function(){
-  try{
-    if(['TOUR','CAREER','FANTASY'].includes(st.mode)&&st.p===0){
-      st.f[1]=['4-3-3','4-4-2','4-2-3-1','3-5-2','4-3-3'][Math.floor(Math.random()*5)];
-      return go();
-    }
-  }catch(e){}
-  return _ddFgo.apply(this,arguments);
-};
-
-/* ---- campaign flow ---- */
-function ddCampaignStart(){
-  const c=g.camp;
-  try{
-    if(c&&c.round===1){
-      /* fair ramp: always start a touch below the player, then climb */
-      const base=Math.max(70,tot(0));
-      const target=Math.max(64,Math.min(95,base+(c.mode==='TOUR'?-3:c.mode==='COOP'?-2:-2)));
-      g.L[1]=ddBuildAI(g.f[1],target);
-      const t=ddAIteam();g.n[1]=t.n;
-    }
-  }catch(e){console.error(e)}
-  return result();
-}
+/* ---- campaign flow (two players, no AI) ---- */
+function ddCampaignStart(){return ddCampaignRound()}
 function ddCampaignRound(){
-  const c=g.camp;
+  const c=g.camp,w=c.wins||[0,0];
+  const label=c.mode==='CAREER'?'MATCH':'ROUND';
   app(`<div class="dd-screen no-dock">
-    <div class="text-center"><div class="dd-title text-3xl">${c.mode==='CAREER'?'SEASON':c.mode==='COOP'?'CO-OP CUP':'TOURNAMENT'}</div>
-      <div class="dd-sub mt-1">${c.mode==='CAREER'?'MATCH':'ROUND'} ${c.round} / ${c.max} • ${c.mode==='CAREER'?(c.wins+'W '+c.losses+'L'):('WINS '+c.wins)}</div></div>
-    <div class="flex gap-3 mt-4">${[0,1].map(q=>`<div class="dd-card glass p-3 text-center flex-1"><div class="dd-tag">${q===0?(c.mode==='COOP'?'CO-OP XI':'YOUR XI'):'OPPONENT'}</div><div class="text-lg font-black italic truncate" style="color:${K[q]}">${ev(q===0&&c.mode==='COOP'&&g.coopNames?g.coopNames.join(' & '):g.n[q])}</div><div class="text-4xl font-black">${tot(q)}</div></div>`).join('')}</div>
-    <div class="dd-card glass p-3 mt-4 text-center dd-tag">${c.mode==='CAREER'?'Win matches to earn coins and finish above .500':'Win every round to lift the cup. Your XI carries over.'}</div>
-    <button class="dd-btn primary wide dd-shine mt-5" style="font-size:1.6rem" onclick="sim()">⚽ PLAY ${c.mode==='CAREER'?'MATCH':'ROUND'} ${c.round}</button>
-    <button class="dd-btn ghost wide mt-2" onclick="ddCampaignEnd(false)">FORFEIT</button>
+    <div class="text-center"><div class="dd-title text-3xl">${c.mode==='CAREER'?'SEASON':'TOURNAMENT'}</div>
+      <div class="dd-sub mt-1">${label} ${c.round} / ${c.max} • SERIES ${w[0]}-${w[1]}${c.draws?` • ${c.draws}D`:''}</div></div>
+    <div class="flex gap-3 mt-4">${[0,1].map(q=>`<div class="dd-card glass p-3 text-center flex-1"><div class="dd-tag">${ev(g.n[q])}</div><div class="text-lg font-black italic truncate" style="color:${K[q]}">${g.f[q]}</div><div class="text-4xl font-black">${tot(q)}</div><div class="dd-tag mt-1">${g.L[q].filter(Boolean).length}/11</div></div>`).join('')}</div>
+    <div class="dd-card glass p-3 mt-4 text-center dd-tag">${c.mode==='CAREER'?'4 matches. Most wins takes the season. Both XIs stay the same.':'3 matches. Most wins lifts the cup. Both XIs stay the same.'}</div>
+    <button class="dd-btn primary wide dd-shine mt-5" style="font-size:1.6rem" onclick="sim()">⚽ PLAY ${label} ${c.round}</button>
+    <button class="dd-btn ghost wide mt-2" onclick="ddCampaignEnd(true)">FORFEIT</button>
   </div>`);
 }
 function ddCampaignAfter(w){
-  const c=g.camp;const win=(w===0);
-  if(win)c.wins++;else c.losses++;
-  const last=c.round>=c.max;
-  if(c.mode==='CAREER'){
-    if(last)return ddCampaignEnd(c.wins>=Math.ceil(c.max/2));
-    c.round++;
-    try{
-      const base=Math.max(70,tot(0));
-      const target=Math.max(64,Math.min(95,base+(c.round-2)));
-      g.L[1]=ddBuildAI(g.f[1],target);const t=ddAIteam();g.n[1]=t.n;
-    }catch(e){console.error(e)}
-    return ddCampaignRound();
-  }
-  if(!win)return ddCampaignEnd(false);
-  if(last)return ddCampaignEnd(true);
-  c.round++;
-  try{
-    const base=Math.max(70,tot(0));
-    const step=c.mode==='TOUR'?3:2;
-    const target=Math.max(64,Math.min(95,base+(c.round-2)*step));
-    g.L[1]=ddBuildAI(g.f[1],target);const t=ddAIteam();g.n[1]=t.n;
-  }catch(e){console.error(e)}
+  const c=g.camp;c.wins=c.wins||[0,0];
+  if(w>=0)c.wins[w]++;else c.draws=(c.draws||0)+1;
+  const played=c.wins[0]+c.wins[1]+(c.draws||0);
+  if(played>=c.max)return ddCampaignEnd(false);
+  c.round=played+1;
   return ddCampaignRound();
 }
-function ddCampaignEnd(win){
-  const c=g.camp||{mode:'TOUR',wins:0,losses:0,max:0,round:0};
-  let reward=0;
-  if(win){reward=c.mode==='CAREER'?40:80;try{const p=profLoad();p.coins=(p.coins||0)+reward;profSave(p)}catch(e){}}
-  const title=c.mode==='CAREER'?(win?'SEASON COMPLETE':'SEASON OVER'):(win?'CHAMPIONS!':'ELIMINATED');
-  const em=win?(c.mode==='CAREER'?'🎉':'🏆'):'💔';
+function ddCampaignEnd(forfeit){
+  const c=g.camp||{mode:'TOUR',wins:[0,0],draws:0,max:0,round:0};
+  const w=c.wins||[0,0],champ=w[0]===w[1]?-1:(w[0]>w[1]?0:1);
+  const reward=(!forfeit&&champ>=0)?(c.mode==='CAREER'?40:80):0;
+  if(reward){try{const p=profLoad();p.coins=(p.coins||0)+reward;profSave(p)}catch(e){}}
+  const title=forfeit?'FORFEITED':(champ<0?(c.mode==='CAREER'?'SEASON DRAWN':'CUP SHARED'):(c.mode==='CAREER'?'SEASON COMPLETE':'CHAMPIONS!'));
+  const em=forfeit?'💔':(champ<0?'🤝':'🏆');
   app(`<div class="dd-screen no-dock text-center">
     <div class="dd-title text-4xl mt-6">${title}</div>
     <div class="text-6xl mt-4">${em}</div>
-    <div class="dd-card glass p-4 mt-5"><div class="dd-tag">${c.mode==='CAREER'?'RECORD':'ROUNDS WON'}</div>
-      <div class="text-3xl font-black italic">${c.mode==='CAREER'?(c.wins+'W - '+c.losses+'L'):(c.wins+' / '+c.max)}</div>
-      ${win?`<div class="dd-tag mt-1">+${reward} coins</div>`:''}
+    <div class="dd-card glass p-4 mt-5"><div class="dd-tag">FINAL SCORE</div>
+      <div class="text-3xl font-black italic"><span style="color:${K[0]}">${ev(g.n[0])}</span> ${w[0]} - ${w[1]} <span style="color:${K[1]}">${ev(g.n[1])}</span></div>
+      ${c.draws?`<div class="dd-tag mt-1">${c.draws} DRAW${c.draws>1?'S':''}</div>`:''}
+      ${(!forfeit&&champ>=0)?`<div class="dd-tag mt-2" style="color:${K[champ]}">${ev(g.n[champ].toUpperCase())} ${c.mode==='CAREER'?'WINS THE SEASON':'LIFTS THE CUP'}</div>`:''}
+      ${reward?`<div class="dd-tag mt-1">+${reward} coins</div>`:''}
     </div>
     <div class="flex gap-2 mt-5"><button class="dd-btn primary flex-1" onclick="home()">HOME</button>
       <button class="dd-btn ghost flex-1" onclick="replayCampaign()">PLAY AGAIN</button></div>
   </div>`);
-  if(win)confetti('#f59e0b',90);
+  if(!forfeit&&champ>=0)confetti(K[champ],90);
 }
 function replayCampaign(){st.p=0;st.daily=false;try{fpage()}catch(e){home()}}
 
-/* ---- fantasy ---- */
+/* ---- fantasy (two players) ---- */
 function ddFantasyView(){
-  const mine=g.L[0].filter(Boolean);
-  const opp=ddBuildAI('4-3-3',Math.max(70,tot(0))).filter(Boolean);
   const bonus=x=>({ST:6,LW:5,RW:5,FW:6,AM:4,CM:3,LM:3,RM:3,DM:2,CB:2,LB:2,RB:2,GK:1}[x.p]||2);
-  const pts=list=>list.reduce((s,x)=>s+Math.round(x.o*1.4+bonus(x)+Math.random()*12),0);
-  const a=pts(mine),b=pts(opp);
-  const top=mine.slice().sort((x,y)=>(y.o+bonus(y))-(x.o+bonus(x))).slice(0,3);
-  const win=a>=b;
-  if(win){try{const p=profLoad();p.coins=(p.coins||0)+30;profSave(p)}catch(e){}}
+  const pts=list=>(list||[]).filter(Boolean).reduce((s,x)=>s+Math.round(x.o*1.4+bonus(x)+Math.random()*12),0);
+  const a=pts(g.L[0]),b=pts(g.L[1]);
+  const champ=a===b?-1:(a>b?0:1);
+  if(champ>=0){try{const p=profLoad();p.coins=(p.coins||0)+30;profSave(p)}catch(e){}}
+  const top=q=>(g.L[q]||[]).filter(Boolean).slice().sort((x,y)=>(y.o+bonus(y))-(x.o+bonus(x))).slice(0,3);
+  const list=q=>top(q).map((x,i)=>`<div class="sx-kp"><span>${i+1}. ${ev(x.n)} <span class="dd-tag">${x.p}</span></span><b>${x.o}</b></div>`).join('')||'<div class="dd-tag">No players</div>';
   app(`<div class="dd-screen no-dock">
-    <div class="text-center"><div class="dd-title text-4xl">FANTASY SCORE</div><div class="dd-sub mt-1">${win?'YOU BEAT THE DREAM TEAM!':'THE DREAM TEAM EDGED IT'}</div></div>
-    <div class="flex gap-3 mt-4">
-      <div class="dd-card glass p-4 flex-1 text-center"><div class="dd-tag">YOUR XI</div><div class="text-5xl font-black" style="color:${K[0]}">${a}</div><div class="dd-tag">PTS</div></div>
-      <div class="dd-card glass p-4 flex-1 text-center"><div class="dd-tag">DREAM TEAM</div><div class="text-5xl font-black" style="color:${K[1]}">${b}</div><div class="dd-tag">PTS</div></div>
-    </div>
-    <div class="dd-card glass p-3 mt-4"><div class="dd-tag mb-2">YOUR TOP PERFORMERS</div>${top.map((x,i)=>`<div class="sx-kp"><span>${i+1}. ${ev(x.n)} <span class="dd-tag">${x.p}</span></span><b>${x.o} OVR</b></div>`).join('')||'<div class="dd-tag">No players</div>'}</div>
-    ${win?`<div class="dd-card glass p-3 mt-3 text-center font-black" style="color:#059669">+30 coins</div>`:''}
+    <div class="text-center"><div class="dd-title text-4xl">FANTASY SCORE</div><div class="dd-sub mt-1">${champ<0?'IT IS A DRAW!':ev(g.n[champ].toUpperCase())+' WINS'}</div></div>
+    <div class="flex gap-3 mt-4">${[0,1].map(q=>`<div class="dd-card glass p-4 flex-1 text-center"><div class="dd-tag">${ev(g.n[q])}</div><div class="text-5xl font-black" style="color:${K[q]}">${q===0?a:b}</div><div class="dd-tag">PTS</div></div>`).join('')}</div>
+    <div class="flex gap-3 mt-4">${[0,1].map(q=>`<div class="dd-card glass p-3 flex-1"><div class="dd-tag mb-2" style="color:${K[q]}">${ev(g.n[q])} TOP 3</div>${list(q)}</div>`).join('')}</div>
+    ${champ>=0?`<div class="dd-card glass p-3 mt-3 text-center font-black" style="color:#4ade80">+30 coins</div>`:''}
     <button class="dd-btn primary wide mt-5" onclick="home()">HOME</button>
     <button class="dd-btn ghost wide mt-2" onclick="replayCampaign()">PLAY AGAIN</button>
   </div>`);
-  if(win)confetti('#f59e0b',70);
+  if(champ>=0)confetti(K[champ],70);
 }
 
-/* ---- mode banners + co-op status bar ---- */
+/* ---- mode banners (two players) ---- */
 const _ddStrip=modeStrip;
 modeStrip=function(p){
-  const bx=(t,s)=>`<div class="dd-card glass p-2 mt-2 text-center dd-tag">${t}${s?'<div class="text-sm mt-1" style="color:#4f46e5">'+s+'</div>':''}</div>`;
+  const bx=(t,s)=>`<div class="dd-card glass p-2 mt-2 text-center dd-tag">${t}${s?'<div class="text-sm mt-1" style="color:#a78bfa">'+s+'</div>':''}</div>`;
   try{
     if(g&&g.camp){
-      if(g.camp.mode==='TOUR')return bx('🏆 TOURNAMENT','Win 3 rounds vs AI. Your XI carries over.');
-      if(g.camp.mode==='CAREER')return bx('📈 CAREER SEASON','4 matches vs AI. Win to earn coins.');
-      if(g.camp.mode==='COOP')return bx('🤝 CO-OP vs AI','Both players build ONE shared XI, then face AI.');
-      if(g.camp.mode==='FANTASY')return bx('✨ FANTASY','Draft your XI. Fantasy points decide the winner.');
+      if(g.camp.mode==='TOUR')return bx('🏆 TOURNAMENT','3 matches. Most wins lifts the cup.');
+      if(g.camp.mode==='CAREER')return bx('📈 SEASON','4 matches. Most wins takes the trophy.');
+      if(g.camp.mode==='FANTASY')return bx('✨ FANTASY','Both XIs are scored. Higher points wins.');
     }
+    if(g&&g.mode==='COOP')return bx('🤝 DUO CLASH','Both players get 2 re-spins. Draft and face off.');
   }catch(e){}
   return _ddStrip.apply(this,arguments);
 };
-
-const _ddSbar=sbar;
-sbar=function(p){
-  try{
-    if(g&&g.coop){
-      const filled=g.L[0].filter(Boolean).length;
-      return `<div class="flex-1 min-w-0 rounded-xl border-2 px-3 py-2" style="border-color:#4f46e5;box-shadow:0 0 15px rgba(79,70,229,.18)">
-        <div class="flex items-center justify-between gap-1"><div class="text-lg font-bold leading-5 truncate">CO-OP XI</div><span class="dd-tag">SHARED</span></div>
-        <div class="flex justify-between items-end"><b class="text-3xl font-black" style="color:#4f46e5">${tot(0)}</b><small class="text-sm font-bold text-slate-400">${filled}/11</small></div>
-        <div class="dd-tag mt-1">${ev(g.coopNames?g.coopNames[0]:g.n[0])} &amp; ${ev(g.coopNames?g.coopNames[1]:g.n[1])}</div></div>`;
-    }
-  }catch(e){}
-  return _ddSbar.apply(this,arguments);
-};
 </script><script>
-/* ===== DRAFT DUEL v8.1 MUSIC PLAYER (your own songs, saved on device) ===== */
+/* ===== DRAFT DUEL v8.2 MUSIC PLAYER (your own songs, saved on device) ===== */
 (function(){
   const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
   const LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
