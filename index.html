@@ -988,7 +988,7 @@ body:has(.draft-screen){overflow:hidden;height:100dvh}
 .sx-kp{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;font-weight:700;margin:5px 0;color:#cbd5e1}
 .sx-kp b{text-align:right;color:#fff}
 .sx-tbl{width:100%;border-collapse:collapse;font-size:.85rem;table-layout:fixed}
-.sx-tbl th{font-size:.62rem;letter-spacing:.1em;color:#94a3b8;text-align:center;padding:4px 2px;width:11%}
+.sx-tbl th{font-size:.58rem;letter-spacing:.06em;color:#94a3b8;text-align:center;padding:4px 1px;width:9%}
 .sx-tbl th:first-child{width:auto}
 .sx-tbl td{padding:6px 2px;text-align:center;border-top:1px solid rgba(148,163,184,.15);font-weight:800}
 .sx-tbl td.nm{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1589,7 +1589,12 @@ ng|Nigeria|2014|Enyeama:GK:85,Balogun:CB:80,Omeruo:CB:78,Ebue:RB:80,Mikel:DM:84,
 ci|Ivory Coast|2015|Barry:GK:76,Kolo Toure:CB:78,Bailly:CB:82,Aurier:RB:79,Die:RB:76,Zokora:DM:77,Serey Die:DM:76,Max Gradel:LW:82,Gervinho:LW:82,Drogba:ST:88,Kalou:RW:78,Bony:ST:80
 mx|Mexico|2022|Ochoa:GK:82,Montes:CB:82,Araujo:CB:81,Gallardo:LB:78,Jorge Sanchez:RB:77,Luis Chavez:DM:81,Edson Alvarez:DM:84,Herrera:CM:78,Vega:RW:80,Lozano:LW:82,Jimenez:ST:82
 hr|Croatia|2022|Livakovic:GK:86,Gvardiol:CB:84,Erlic:CB:80,Sutalo:CB:78,Juranovic:RB:78,Stankovic:LB:78,Modric:DM:91,Kovacic:CM:86,Brozovic:CM:84,Perisic:LW:86,Pasalic:RW:80,Kramaric:ST:82,Majer:CM:79
-be|Belgium|2014|Courtois:GK:85,Kompany:CB:86,Vermaelen:CB:82,Vertonghen:CB:84,Meunier:RB:77,Defour:DM:78,Witsel:DM:84,De Bruyne:AM:90,Hazard:LW:90,Mirallas:RW:80,Lukaku:ST:84,Origi:ST:79`;
+be|Belgium|2014|Courtois:GK:85,Kompany:CB:86,Vermaelen:CB:82,Vertonghen:CB:84,Meunier:RB:77,Defour:DM:78,Witsel:DM:84,De Bruyne:AM:90,Hazard:LW:90,Mirallas:RW:80,Lukaku:ST:84,Origi:ST:79
+ar|Argentina|2014|Romero:GK:82,Zabaleta:RB:84,Garay:CB:84,Demichelis:CB:80,Rojo:LB:80,Mascherano:DM:86,Biglia:CM:80,Di Maria:LW:87,Messi:RW:94,Higuain:ST:87,Lavezzi:ST:82,Palacio:ST:78
+nl|Netherlands|2014|Cillessen:GK:80,Vlaar:CB:82,de Vrij:CB:81,Blind:LB:80,Janmaat:RB:78,de Guzman:DM:78,Wijnaldum:CM:80,Sneijder:AM:87,Robben:RW:90,Van Persie:ST:89,Depay:LW:78,Huntelaar:ST:82
+br|Brazil|2014|Julio Cesar:GK:82,Dani Alves:RB:84,Thiago Silva:CB:89,David Luiz:CB:84,Marcelo:LB:85,Luiz Gustavo:DM:82,Fernandinho:CM:82,Oscar:AM:84,Hulk:RW:84,Neymar:LW:90,Fred:ST:76,Jo:ST:74
+fr|France|2018|Lloris:GK:88,Varane:CB:87,Umtiti:CB:84,Hernandez:LB:82,Pavard:RB:82,Kante:DM:88,Pogba:CM:88,Matuidi:CM:82,Griezmann:AM:89,Mbappe:RW:88,Giroud:ST:82,Dembele:RW:82,Tolisso:CM:80
+gb|England|2018|Pickford:GK:82,Walker:RB:83,Stones:CB:82,Maguire:CB:80,Young:LB:78,Trippier:RB:80,Henderson:CM:82,Lingard:AM:80,Alli:AM:84,Kane:ST:90,Sterling:RW:86,Rashford:LW:82`;
 const DB=RAW.split('\n').map(l=>{const[c,n,y,p]=l.split('|');return{c,n,y,pl:p.split(',').map(s=>{const[a,b,o]=s.split(':');return{n:a,p:b,o:+o,id:a+c+y,c,y}})}});
 const RAWC=`RMA|Real Madrid|2002|Casillas:GK:84,Hierro:CB:86,Helguera:CB:78,Roberto Carlos:LB:89,Salgado:RB:80,Makelele:DM:86,McManaman:CM:78,Figo:RW:91,Zidane:AM:95,Solari:LM:76,Raul:ST:90,Morientes:ST:82
 BAR|Barcelona|2011|Valdes:GK:84,Pique:CB:87,Puyol:CB:88,Abidal:LB:84,Alves:RB:87,Busquets:DM:88,Xavi:CM:92,Iniesta:CM:93,Fabregas:AM:85,Messi:RW:98,Villa:LW:87,Pedro:LW:82
@@ -1620,7 +1625,33 @@ ARS|Arsenal|2024|Raya:GK:84,Saliba:CB:87,Gabriel:CB:86,Zinchenko:LB:82,White:RB:
 JUV|Juventus|2020|Szczesny:GK:85,Bonucci:CB:88,Chiellini:CB:88,Danilo:RB:82,Alex Sandro:LB:86,Bentancur:CM:83,Pjanic:CM:87,Rabiot:CM:85,Dybala:AM:88,Cristiano Ronaldo:LW:94,Morata:ST:84,Kulusevski:RW:82
 DOR|Dortmund|2024|Kobel:GK:84,Sule:CB:83,Bensebaini:LB:81,Ryerson:RB:80,Emre Can:DM:84,Sabitzer:CM:84,Brandt:AM:86,Adeyemi:RW:84,Gittens:LW:78,Guirassy:ST:86,Malen:ST:82
 ATM|Atletico|2020|Oblak:GK:89,Gimenez:CB:86,Savic:CB:84,Hermoso:LB:82,Llorente:RB:82,Koke:CM:84,Saul:CM:82,Griezmann:ST:89,Luis Suarez:ST:88,Joao Felix:AM:84,Correa:RW:82
-AJX|Ajax|2019|Onana:GK:82,de Ligt:CB:87,Blind:CB:84,Mazraoui:RB:82,Dolberg:LB:78,Frenkie de Jong:DM:87,Van de Beek:CM:85,Ziyech:AM:88,Neres:LW:83,Promes:RW:84,Tadic:AM:86,Huntelaar:ST:80`;
+AJX|Ajax|2019|Onana:GK:82,de Ligt:CB:87,Blind:CB:84,Mazraoui:RB:82,Dolberg:LB:78,Frenkie de Jong:DM:87,Van de Beek:CM:85,Ziyech:AM:88,Neres:LW:83,Promes:RW:84,Tadic:AM:86,Huntelaar:ST:80
+RMA|Real Madrid|2014|Casillas:GK:85,Ramos:CB:90,Pepe:CB:86,Varane:CB:80,Coentrao:LB:82,Carvajal:RB:82,Alonso:DM:87,Modric:CM:89,Di Maria:CM:87,Bale:RW:89,Cristiano Ronaldo:LW:94,Benzema:ST:87,Isco:AM:83
+BAR|Barcelona|2014|Valdes:GK:84,Pique:CB:85,Mascherano:CB:83,Alba:LB:85,Alves:RB:84,Busquets:DM:87,Xavi:CM:89,Iniesta:CM:90,Messi:RW:95,Neymar:LW:88,Pedro:RW:82,Sanchez:ST:85,Fabregas:AM:85
+BAR|Barcelona|2017|Ter Stegen:GK:87,Pique:CB:87,Umtiti:CB:84,Mascherano:CB:81,Alba:LB:86,Roberto:RB:82,Busquets:DM:87,Rakitic:CM:86,Iniesta:CM:88,Messi:RW:95,Suarez:ST:92,Neymar:LW:92,Alcacer:ST:78
+BAY|Bayern|2017|Neuer:GK:91,Hummels:CB:88,Boateng:CB:86,Alaba:LB:86,Lahm:RB:86,Alonso:DM:84,Vidal:CM:86,Thiago:CM:86,Robben:RW:90,Ribery:LW:88,Lewandowski:ST:92,Muller:AM:87,Coman:LW:80
+MUN|Man United|2017|De Gea:GK:89,Bailly:CB:82,Smalling:CB:80,Rojo:CB:80,Valencia:RB:80,Blind:LB:78,Herrera:CM:82,Pogba:CM:88,Mkhitaryan:RW:84,Martial:LW:82,Ibrahimovic:ST:89,Rashford:ST:78
+CHE|Chelsea|2017|Courtois:GK:88,Cahill:CB:84,Luiz:CB:85,Azpilicueta:CB:84,Alonso:LB:82,Moses:RB:78,Kante:DM:89,Fabregas:CM:85,Hazard:LW:92,Pedro:RW:84,Costa:ST:87,Willian:RW:84,Batshuayi:ST:78
+RMA|Real Madrid|2018|Navas:GK:85,Ramos:CB:90,Varane:CB:87,Marcelo:LB:86,Carvajal:RB:84,Casemiro:DM:86,Kroos:CM:88,Modric:CM:90,Isco:AM:86,Bale:RW:88,Cristiano Ronaldo:LW:94,Benzema:ST:85,Asensio:RW:82
+LIV|Liverpool|2018|Karius:GK:78,Van Dijk:CB:88,Lovren:CB:80,Robertson:LB:82,Alexander-Arnold:RB:80,Henderson:DM:82,Wijnaldum:CM:82,Milner:CM:82,Salah:RW:91,Mane:LW:89,Firmino:ST:86,Oxlade-Chamberlain:CM:80
+BAR|Barcelona|2018|Ter Stegen:GK:88,Pique:CB:86,Umtiti:CB:85,Alba:LB:86,Roberto:RB:82,Busquets:DM:88,Rakitic:CM:86,Iniesta:CM:87,Messi:RW:95,Suarez:ST:91,Dembele:LW:82,Coutinho:AM:86
+MCI|Man City|2018|Ederson:GK:86,Kompany:CB:85,Otamendi:CB:84,Stones:CB:82,Walker:RB:84,Delph:LB:78,Fernandinho:DM:86,De Bruyne:CM:91,Silva:AM:89,Sterling:RW:86,Sane:LW:85,Aguero:ST:90,Jesus:ST:82
+ATM|Atletico|2018|Oblak:GK:90,Godin:CB:86,Gimenez:CB:84,Lucas Hernandez:LB:82,Juanfran:RB:80,Rodri:DM:82,Saul:CM:84,Koke:CM:86,Griezmann:ST:89,Costa:ST:86,Correa:RW:80,Niguez:CM:84
+MCI|Man City|2019|Ederson:GK:88,Laporte:CB:87,Kompany:CB:84,Walker:RB:85,Zinchenko:LB:80,Fernandinho:DM:85,Rodri:DM:84,De Bruyne:CM:91,Bernardo Silva:AM:88,Sterling:RW:87,Sane:LW:86,Aguero:ST:91,Jesus:ST:82
+TOT|Tottenham|2019|Lloris:GK:88,Alderweireld:CB:87,Vertonghen:CB:86,Trippier:RB:82,Rose:LB:81,Winks:CM:80,Sissoko:CM:82,Eriksen:AM:88,Son:LW:88,Lucas Moura:RW:82,Kane:ST:91,Alli:AM:84
+BAR|Barcelona|2019|Ter Stegen:GK:90,Pique:CB:87,Lenglet:CB:84,Alba:LB:87,Semedo:RB:82,Busquets:DM:88,Rakitic:CM:86,Arthur:CM:84,Messi:RW:96,Suarez:ST:91,Dembele:LW:84,Coutinho:LW:85
+RMA|Real Madrid|2019|Courtois:GK:88,Ramos:CB:89,Varane:CB:86,Marcelo:LB:84,Carvajal:RB:84,Casemiro:DM:87,Kroos:CM:88,Modric:CM:88,Isco:AM:85,Bale:RW:86,Benzema:ST:87,Vinicius:LW:80
+PSG|PSG|2019|Buffon:GK:84,Thiago Silva:CB:88,Marquinhos:CB:85,Kimpembe:CB:82,Meunier:RB:80,Bernat:LB:80,Verratti:CM:86,Rabiot:CM:83,Draxler:AM:84,Neymar:LW:94,Mbappe:RW:90,Cavani:ST:90,Di Maria:RW:86
+BAY|Bayern|2019|Neuer:GK:90,Sule:CB:86,Boateng:CB:84,Alaba:LB:86,Kimmich:RB:86,Thiago:CM:88,Goretzka:CM:84,Muller:AM:86,Gnabry:RW:85,Coman:LW:84,Lewandowski:ST:92,Robben:RW:86,Ribery:LW:85
+RMA|Real Madrid|2025|Courtois:GK:89,Carvajal:RB:85,Rudiger:CB:87,Militao:CB:84,Mendy:LB:84,Tchouameni:DM:86,Valverde:CM:88,Bellingham:AM:90,Vinicius:LW:92,Mbappe:ST:93,Rodrygo:RW:87,Modric:CM:86,Camavinga:CM:84
+BAR|Barcelona|2025|Ter Stegen:GK:87,Kounde:RB:85,Araujo:CB:86,Cubarsi:CB:82,Balde:LB:82,Pedri:CM:87,de Jong:CM:86,Gavi:CM:83,Yamal:RW:88,Raphinha:LW:87,Lewandowski:ST:89,Ferran Torres:ST:82,Olmo:AM:85
+LIV|Liverpool|2025|Alisson:GK:89,Van Dijk:CB:89,Konate:CB:85,Robertson:LB:85,Alexander-Arnold:RB:87,Gravenberch:DM:84,Mac Allister:CM:86,Szoboszlai:CM:84,Salah:RW:91,Diaz:LW:86,Gakpo:LW:84,Nunez:ST:82,Jota:ST:84
+MCI|Man City|2025|Ederson:GK:88,Dias:CB:89,Stones:CB:85,Gvardiol:LB:85,Walker:RB:84,Rodri:DM:92,Kovacic:CM:85,De Bruyne:CM:90,Foden:AM:89,Bernardo Silva:RW:87,Haaland:ST:93,Doku:LW:85,Savinho:RW:82
+BAY|Bayern|2025|Neuer:GK:88,Upamecano:CB:86,Kim Min-jae:CB:86,Davies:LB:86,Kimmich:RB:88,Palhinha:DM:85,Goretzka:CM:84,Musiala:AM:89,Olise:RW:86,Sane:LW:85,Kane:ST:92,Coman:LW:84,Gnabry:RW:84
+INT|Inter|2025|Sommer:GK:86,Bastoni:CB:87,Acerbi:CB:84,Pavard:CB:84,Dimarco:LB:86,Dumfries:RB:84,Barella:CM:88,Calhanoglu:DM:88,Mkhitaryan:CM:84,Thuram:ST:86,Lautaro:ST:90,Frattesi:CM:82
+ARS|Arsenal|2025|Raya:GK:85,Saliba:CB:88,Gabriel:CB:87,Timber:LB:84,White:RB:84,Rice:DM:89,Odegaard:AM:89,Merino:CM:84,Saka:RW:90,Martinelli:LW:85,Havertz:ST:86,Trossard:LW:84,Jesus:ST:82
+CHE|Chelsea|2025|Sanchez:GK:82,James:RB:84,Fofana:CB:82,Colwill:CB:83,Cucurella:LB:83,Caicedo:DM:87,Fernandez:CM:87,Palmer:AM:89,Madueke:RW:82,Neto:LW:82,Jackson:ST:83,Nkunku:ST:84
+ATM|Atletico|2025|Oblak:GK:88,Gimenez:CB:86,Le Normand:CB:84,Lenglet:CB:81,Llorente:RB:86,Galan:LB:81,De Paul:CM:85,Koke:CM:85,Barrios:DM:83,Griezmann:ST:87,Alvarez:ST:88,Sorloth:ST:84`;
 RAWC.split('\n').forEach(l=>{const[c,n,y,p]=l.split('|');DB.push({c,n,y,k:1,pl:p.split(',').map(s=>{const[a,b,o]=s.split(':');return{n:a,p:b,o:+o,id:a+c+y,c,y}})})});
 const CH=new Set('br|2002,fr|1998,es|2010,de|2014,ar|2022,it|2006,br|1958,br|1970,gb|1966,de|1974,ar|1986,it|1982,nl|1988,dk|1992,pt|2016,es|2024,br|1994,fr|2000,es|2008,it|1990,de|1990,RMA|2002,RMA|2017,BAR|2011,BAR|2009,MUN|1999,MUN|2008,LIV|2019,LIV|2005,MIL|2007,INT|2010,BAY|2013,BAY|2020,CHE|2012,CHE|2005,JUV|1996,ARS|2004,MCI|2023,PSG|2025,ATM|2014,POR|2004,AJX|1995'.split(','));
 const MD={ALL:['CLASSIC','⚽','National + Club, all teams'],N:['NATIONAL','🌍','Country squads from every era'],C:['CLUB','🏟️','Iconic club squads'],A:['AUCTION','🔨','Set a budget and bid for players'],BLIND:['BLIND DRAFT','?','Stats hidden until picked'],SALARY:['SALARY CAP','$','900M budget, prices matter'],CHEM:['CHEMISTRY','X','Club / nation / era links'],SPEED:['SPEED DRAFT','F','12 seconds per pick'],LEGENDS:['LEGENDS','L','Player 2 gets +4 OVR'],ERA:['ERA CLASH','E','One decade only'],BO3:['BEST OF 3','3','Three match series'],MYSTERY:['MYSTERY','M','Random twist']};
@@ -2374,7 +2405,7 @@ function home(){
 }
 function modes(){
   scrollTo(0,0);navPush('modes');
-  const keys=Object.keys(MODES).sort((a,b)=>{const f=['TOUR','CAREER','FANTASY','COOP'];const rank=k=>{const i=f.indexOf(k);return i>=0?i:(typeof V9MODES!=='undefined'&&V9MODES.includes(k)?10:11)};return rank(a)-rank(b)});
+  const keys=Object.keys(MODES).sort((a,b)=>{const f=['TOUR','CAREER','FANTASY','COOP'];const rank=k=>{const i=f.indexOf(k);return i>=0?i:(typeof V9MODES!=='undefined'&&V9MODES.includes(k)?10:(typeof V10MODES!=='undefined'&&V10MODES.includes(k)?11:12))};return rank(a)-rank(b)});
   app(`<div class="dd-screen">
     <div class="dd-sticky-head flex items-center justify-between mb-2"><div class="w-10"></div><div class="text-center"><div class="dd-title text-3xl">SELECT MODE</div><div class="dd-sub">${keys.length} MODES</div></div><button class="dd-btn icon" onclick="home()">${ic('Q',18)}</button></div>
     <div class="dd-sec-scroll">
@@ -2573,11 +2604,12 @@ function sim(){
   const lgB=q=>(g.mode=='LEGENDS'&&q==1?4:0)+(g.mode=='CHEM'?chem(q).bonus*.6:0);
   const atk=[0,1].map(q=>avgOvr(A[q],['ST','LW','RW','AM','LM','RM','CM','MF','FW'],60)+lgB(q));
   const def=[0,1].map(q=>(avgOvr(A[q],['CB','LB','RB','DM','DF'],60)+avgOvr(A[q],['GK'],60))/2+lgB(q));
+  try{if(typeof ddMatchTune==='function')ddMatchTune(atk,def)}catch(e){}
   const sc=[0,0],shots=[0,0],onT=[0,0],xg=[0,0],poss=[50,50];
   const M=newMatchStats(A);
   let m=0;
   app(`<div class="dd-screen no-dock">
-    <div class="text-center"><div class="dd-title text-3xl">MATCH DAY</div><div class="dd-sub mt-1">${MODES[g.mode].name}</div></div>
+    <div class="text-center"><div class="dd-title text-3xl">MATCH DAY</div><div class="dd-sub mt-1">${MODES[g.mode].name}${typeof ddMatchNote==='function'?ddMatchNote():''}</div></div>
     <div class="flex items-center justify-center gap-2 mt-4">
       <div class="flex-1 min-w-0 text-center"><div class="text-xl font-black truncate" style="color:${K[0]}">${ev(g.n[0])}</div><div class="dd-tag">${g.f[0]}</div></div>
       <div id="sc" class="text-6xl font-black italic text-yellow-400 px-2">0 - 0</div>
@@ -2611,9 +2643,21 @@ function sim(){
     const base=atk[0]/(atk[0]+atk[1]);poss[0]=Math.round(Math.max(30,Math.min(70,base*100+(Math.random()-.5)*6)));poss[1]=100-poss[0];
     const pb=$('pb');if(pb)pb.style.width=poss[0]+'%';
     for(let t=0;t<2;t++)M.passes[t]+=Math.round(poss[t]/100*(9+Math.random()*3));
-    if(Math.random()<.12)M.fouls[Math.random()<.5?0:1]++;
-    if(Math.random()<.035){const t=Math.random()<.5?0:1,out=A[t].map((x,i)=>i).filter(i=>A[t][i].p!='GK');if(out.length){const i=out[Math.floor(Math.random()*out.length)];M.ps[t][i].yc++;M.yc[t]++;M.fouls[t]++;M.ev.push({m,t,k:'yc',p:A[t][i].n})}}
-    if(Math.random()<0.30){
+    const pickIdx=(q,noGK)=>{const a=A[q].map((x,i)=>i).filter(i=>!noGK||A[q][i].p!='GK');return a.length?a[Math.floor(Math.random()*a.length)]:-1};
+    /* ---- duels: dribbles, tackles, interceptions, key passes ---- */
+    if(Math.random()<.52){
+      const a=Math.random()<.5?0:1,d=a^1,ai=pickIdx(a,1),di=pickIdx(d,1);
+      if(ai>=0&&di>=0){
+        const r=Math.random();
+        if(r<.46){M.ps[a][ai].dr++;M.ev.push({m,t:a,k:'drib',p:A[a][ai].n,v:A[d][di].n,nut:Math.random()<.24})}
+        else if(r<.80){M.ps[d][di].tk++;M.ev.push({m,t:d,k:'tackle',p:A[d][di].n,v:A[a][ai].n})}
+        else{M.ps[d][di].itc++;M.ev.push({m,t:d,k:'int',p:A[d][di].n,v:A[a][ai].n})}
+      }
+    }
+    if(Math.random()<.14){const a=Math.random()<.5?0:1,pi=pickIdx(a,1),ri=pickIdx(a^1,1);if(pi>=0&&ri>=0){M.ps[a][pi].kp++;M.ev.push({m,t:a,k:'kp',p:A[a][pi].n,v:A[a^1][ri].n})}}
+    /* ---- fouls and cards ---- */
+    if(Math.random()<.17){const t=Math.random()<.5?0:1,ti=pickIdx(t,1),vi=pickIdx(t^1,1);if(ti>=0&&vi>=0){M.fouls[t]++;M.ev.push({m,t,k:'foul',p:A[t][ti].n,v:A[t^1][vi].n});if(Math.random()<.16){M.ps[t][ti].yc++;M.yc[t]++;M.ev.push({m,t,k:'yc',p:A[t][ti].n,v:A[t^1][vi].n})}}}
+    if(Math.random()<0.30*(typeof ddShotMult==='function'?ddShotMult():1)){
       const a=Math.random()<atk[0]/(atk[0]+atk[1])?0:1,d=a^1;
       const pl=A[a].filter(x=>x.p!='GK');
       if(pl.length){
@@ -2623,15 +2667,18 @@ function sim(){
         const si=A[a].indexOf(s),gi=A[d].findIndex(x=>x.p=='GK'),PSs=M.ps[a][si];PSs.sh++;
         shots[a]++;xg[a]+=Math.random()*0.22+0.04;
         const fin=.62+(s.o-70)/100;
-        const pg=Math.min(.30,Math.max(.025,.12*Math.pow(atk[a]/def[d],3)*fin));
-        if(Math.random()<pg){sc[a]++;onT[a]++;xg[a]+=.3;
+        const pg=Math.min(.62,Math.max(.025,.12*Math.pow(atk[a]/def[d],3)*fin*(typeof ddGoalMult==='function'?ddGoalMult(a):1)));
+        if(Math.random()<pg){
+          const boot=typeof ddBootGoal==='function'&&ddBootGoal(a,s);
+          sc[a]++;onT[a]++;xg[a]+=.3;
           PSs.g++;PSs.sot++;let an=null;
           {const cand=A[a].map((x,j)=>j).filter(j=>j!=si&&A[a][j].p!='GK');
            if(cand.length&&Math.random()<.78){
              const ww=cand.map(j=>{const x=A[a][j];return Math.pow(x.o/60,4)*(['AM','CM','LM','RM','LW','RW','MF'].includes(x.p)?3:['ST','FW','DM'].includes(x.p)?1.6:['LB','RB'].includes(x.p)?1.4:.5)});
              let r2=Math.random()*ww.reduce((q,v)=>q+v,0),k=0,c2=ww[0];while(c2<r2&&k<cand.length-1)c2+=ww[++k];
              const j=cand[k];M.ps[a][j].a++;an=A[a][j].n}}
-          M.ev.push({m,t:a,k:'goal',p:s.n,a:an});const e=$('sc');if(e){e.textContent=sc[0]+' - '+sc[1];e.style.animation='none';e.offsetWidth;e.style.animation='popIn .5s var(--spring)'}sfx('sold');lg(`⚽ <b>${m}'</b> GOAL! ${ev(s.n)}${an?' <span style="opacity:.6">(assist '+ev(an)+')</span>':''} <span style="color:${K[a]}">(${ev(g.n[a])})</span>`,K[a]);hv([20,40,20])}
+          if(boot){sc[a]++;PSs.g++;xg[a]+=.3}
+          M.ev.push({m,t:a,k:'goal',p:s.n,a:an,dbl:boot?1:0});const e=$('sc');if(e){e.textContent=sc[0]+' - '+sc[1];e.style.animation='none';e.offsetWidth;e.style.animation='popIn .5s var(--spring)'}sfx('sold');lg(`⚽ <b>${m}'</b> GOAL! ${ev(s.n)}${an?' <span style="opacity:.6">(assist '+ev(an)+')</span>':''}${boot?' <span style="color:#facc15">×2 GOLDEN BOOT</span>':''} <span style="color:${K[a]}">(${ev(g.n[a])})</span>`,K[a]);hv([20,40,20])}
         else if(Math.random()<.55){onT[a]++;PSs.sot++;if(gi>=0)M.ps[d][gi].sv++;M.ev.push({m,t:d,k:'save',p:gk.n,a:s.n});if(Math.random()<.4)M.corners[a]++;lg(`🧤 <b>${m}'</b> ${ev(gk.n)} saves from ${ev(s.n)}`,'#334155')}
         else{const q3=Math.floor(Math.random()*3);if(q3==0)M.ev.push({m,t:a,k:'post',p:s.n});if(Math.random()<.3)M.corners[a]++;lg(`<b>${m}'</b> `+[`😮 ${ev(s.n)} hits the post!`,`❌ ${ev(s.n)} fires wide`,`🚩 Offside against ${ev(s.n)}`][q3],'#334155')}
       }
@@ -3004,7 +3051,7 @@ function mvpOf(w){
 }
 /* ===================== MATCH STATS ENGINE ===================== */
 function newMatchStats(A){
-  return {ps:[0,1].map(q=>A[q].map(()=>({g:0,a:0,sh:0,sot:0,sv:0,yc:0}))),
+  return {ps:[0,1].map(q=>A[q].map(()=>({g:0,a:0,sh:0,sot:0,sv:0,yc:0,dr:0,tk:0,itc:0,kp:0}))),
     passes:[0,0],corners:[0,0],fouls:[0,0],yc:[0,0],ev:[]};
 }
 function buildMatch(w,s){
@@ -3021,11 +3068,11 @@ function buildMatch(w,s){
     const conc=s.sc[1-q],won=w===q;
     const rows=L[q].map((x,i)=>{
       const t=M.ps[q][i];
-      let r=6.2+(x.o-75)/40+t.g*1.1+t.a*.7+(won?.45:w<0?.1:-.25)+t.sot*.1-t.yc*.2+(Math.random()*.7-.35);
+      let r=6.2+(x.o-75)/40+t.g*1.1+t.a*.7+(won?.45:w<0?.1:-.25)+t.sot*.1-t.yc*.2+t.dr*.06+t.tk*.05+t.itc*.08+t.kp*.04+(Math.random()*.7-.35);
       if(x.p=='GK')r+=t.sv*.3-conc*.35+(conc==0?.8:0);
       else if(['CB','LB','RB','DF'].includes(x.p))r+=conc==0?.5:-.15*conc;
       r=Math.max(4.5,Math.min(10,r));
-      return {n:x.n,p:x.p,o:x.o,c:x.c,t:q,g:t.g,a:t.a,sh:t.sh,sot:t.sot,sv:t.sv,yc:t.yc,
+      return {n:x.n,p:x.p,o:x.o,c:x.c,t:q,g:t.g,a:t.a,sh:t.sh,sot:t.sot,sv:t.sv,yc:t.yc,dr:t.dr,tk:t.tk,itc:t.itc,kp:t.kp,
         pas:Math.round(M.passes[q]*ws[i]/sw),r:Math.round(r*10)/10,_o:ord[x.p]!=null?ord[x.p]:2};
     });
     return rows.map((x,i)=>[x,i]).sort((a,b)=>a[0]._o-b[0]._o||a[1]-b[1]).map(a=>a[0]);
@@ -3046,7 +3093,7 @@ function sxBar(label,a,b,f){
 }
 function sxScorers(L){
   const col=q=>{
-    const m={};L.ev.filter(e=>e.k=='goal'&&e.t==q).forEach(e=>{(m[e.p]=m[e.p]||[]).push(e.m+"'")});
+    const m={};L.ev.filter(e=>e.k=='goal'&&e.t==q).forEach(e=>{(m[e.p]=m[e.p]||[]).push(e.m+"'"+(e.dbl?'×2':''))});
     const k=Object.keys(m);
     return k.length?k.map(n=>`<div class="sx-sc">⚽ ${ev(n)} <span>${m[n].join(' ')}</span></div>`).join(''):'<div class="sx-sc" style="opacity:.4">—</div>';
   };
@@ -3056,6 +3103,7 @@ function sxSummary(L){
   const all=L.players[0].concat(L.players[1]);
   const top=(k)=>{const mx=Math.max(0,...all.map(x=>x[k]));return mx?all.filter(x=>x[k]==mx):[]};
   const line=(ic,lab,arr,k)=>arr.length?`<div class="sx-kp"><span>${ic} ${lab}</span><b>${arr.map(x=>`<i style="color:${K[x.t]};font-style:normal">${ev(x.n)}</i>`).join(', ')} (${arr[0][k]})</b></div>`:'';
+  const sum=(k)=>[0,1].map(q=>L.players[q].reduce((s,x)=>s+(x[k]||0),0));
   const best=[0,1].map(q=>L.players[q].slice().sort((a,b)=>b.r-a.r)[0]);
   return sxBar('POSSESSION',L.poss[0],L.poss[1],v=>v+'%')
     +sxBar('TOTAL PASSES',L.passes[0],L.passes[1])
@@ -3063,11 +3111,16 @@ function sxSummary(L){
     +sxBar('SHOTS',L.shots[0],L.shots[1])
     +sxBar('ON TARGET',L.onT[0],L.onT[1])
     +sxBar('EXPECTED GOALS',L.xg[0],L.xg[1],v=>(+v).toFixed(2))
+    +sxBar('DRIBBLES COMPLETED',sum('dr')[0],sum('dr')[1])
+    +sxBar('TACKLES WON',sum('tk')[0],sum('tk')[1])
+    +sxBar('INTERCEPTIONS',sum('itc')[0],sum('itc')[1])
+    +sxBar('KEY PASSES',sum('kp')[0],sum('kp')[1])
     +sxBar('CORNERS',L.corners[0],L.corners[1])
     +sxBar('FOULS',L.fouls[0],L.fouls[1])
     +sxBar('<span class="dd-ycard" style="width:12px;height:17px;margin:0 6px 0 0;vertical-align:-3px"></span>YELLOW CARDS',L.yc[0],L.yc[1])
     +`<div class="dd-card glass p-3 mt-3"><div class="dd-tag mb-1">KEY PERFORMERS</div>
       ${line('⚽','Top scorer',top('g'),'g')}${line('🅰️','Most assists',top('a'),'a')}${line('🧤','Most saves',top('sv'),'sv')}
+      ${line('🪄','Most dribbles',top('dr'),'dr')}${line('🛡️','Most tackles',top('tk'),'tk')}${line('✂️','Most interceptions',top('itc'),'itc')}
       ${best.map(x=>`<div class="sx-kp"><span>⭐ Best — <i style="color:${K[x.t]};font-style:normal">${ev(g.n[x.t])}</i></span><b>${ev(x.n)} (${x.r.toFixed(1)})</b></div>`).join('')}</div>`;
 }
 function sxPlayers(L){
@@ -3075,22 +3128,28 @@ function sxPlayers(L){
   const rows=L.players[q].map(x=>{
     const mot=L.motm&&L.motm.n==x.n&&L.motm.t==q;
     return `<tr><td class="nm"><span class="dd-tag" style="margin-right:5px">${x.p}</span>${ev(x.n)}${mot?' ⭐':''}${x.yc?'<span class="dd-ycard" title="Yellow card"></span>':''}${x.p=='GK'&&x.sv?` <span class="sx-gk">🧤${x.sv}</span>`:''}</td>
-      <td>${x.g?`<b style="color:#facc15">${x.g}</b>`:'·'}</td><td>${x.a?`<b style="color:#38bdf8">${x.a}</b>`:'·'}</td><td>${x.sh}</td><td>${x.pas}</td>
+      <td>${x.g?`<b style="color:#facc15">${x.g}</b>`:'·'}</td><td>${x.a?`<b style="color:#38bdf8">${x.a}</b>`:'·'}</td><td>${x.sh}</td><td>${x.dr||'·'}</td><td>${x.tk||'·'}</td>
       <td><span class="sx-r" style="background:${ratingCol(x.r)}">${x.r.toFixed(1)}</span></td></tr>`;
   }).join('');
   return `<div class="flex gap-2 mb-2">${[0,1].map(t=>`<button class="dd-chip ${q==t?'on':''}" style="flex:1" onclick="sxTab('pl',${t})">${ev(g.n[t])}</button>`).join('')}</div>
-    <table class="sx-tbl"><thead><tr><th style="text-align:left">PLAYER</th><th>G</th><th>A</th><th>SH</th><th>PASS</th><th>RTG</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="dd-tag mt-2" style="text-align:center;opacity:.7">G goals • A assists • SH shots • PASS passes • RTG rating • ⭐ man of the match</div>`;
+    <table class="sx-tbl"><thead><tr><th style="text-align:left">PLAYER</th><th>G</th><th>A</th><th>SH</th><th>DRB</th><th>TKL</th><th>RTG</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="dd-tag mt-2" style="text-align:center;opacity:.7">G goals • A assists • SH shots • DRB dribbles • TKL tackles • RTG rating • ⭐ man of the match</div>`;
 }
 function sxTimeline(L){
   const sc=[0,0],evs=L.ev.slice().sort((a,b)=>a.m-b.m);
   let h=evs.map(e=>{
-    let ic='',tx='';
-    if(e.k=='goal'){sc[e.t]++;ic='⚽';tx=`<b>GOAL</b> — ${ev(e.p)}${e.a?`<div class="sx-sub">🅰️ Assist: ${ev(e.a)}</div>`:''}<div class="sx-sub">${sc[0]} - ${sc[1]}</div>`}
-    else if(e.k=='yc'){ic='<span class="dd-ycard lg"></span>';tx=`Yellow card — ${ev(e.p)}`}
-    else if(e.k=='save'){ic='🧤';tx=`Big save by ${ev(e.p)}<div class="sx-sub">Shot by ${ev(e.a)}</div>`}
-    else{ic='😮';tx=`${ev(e.p)} hits the post`}
-    return `<div class="sx-ev" style="border-color:${K[e.t]}"><div class="sx-min">${e.m}'</div><div class="sx-ic">${ic}</div><div style="flex:1;min-width:0">${tx}<div class="sx-sub" style="color:${K[e.t]}">${ev(g.n[e.t])}</div></div></div>`;
+    let ic='',tx='',sub='';
+    if(e.k=='goal'){sc[e.t]+=e.dbl?2:1;ic='⚽';tx=`<b>GOAL${e.dbl?' ×2':''}</b> — ${ev(e.p)}`;sub=`${e.a?'🅰️ Assist: '+ev(e.a)+' • ':''}${e.dbl?'🔥 GOLDEN BOOT DOUBLE • ':''}${sc[0]} - ${sc[1]}`}
+    else if(e.k=='drib'){ic='🪄';tx=`<b>${ev(e.p)}</b> dribbled past ${ev(e.v)}`;sub=e.nut?'🥜 NUTMEG! Left him for dead':'Beaten by a step-over'}
+    else if(e.k=='tackle'){ic='🛡️';tx=`<b>${ev(e.p)}</b> tackled ${ev(e.v)}`;sub='Won the ball cleanly'}
+    else if(e.k=='int'){ic='✂️';tx=`<b>${ev(e.p)}</b> intercepted ${ev(e.v)}`;sub='Read the pass perfectly'}
+    else if(e.k=='kp'){ic='🎯';tx=`Killer pass from <b>${ev(e.p)}</b>`;sub=`Released ${ev(e.v)} into space`}
+    else if(e.k=='foul'){ic='🚩';tx=`${ev(e.p)} fouled ${ev(e.v)}`;sub='Free kick awarded'}
+    else if(e.k=='yc'){ic='<span class="dd-ycard lg"></span>';tx=`Yellow card — ${ev(e.p)}`;sub=e.v?'Foul on '+ev(e.v):''}
+    else if(e.k=='save'){ic='🧤';tx=`Big save by ${ev(e.p)}`;sub=`Shot by ${ev(e.a)}`}
+    else if(e.k=='post'){ic='😮';tx=`${ev(e.p)} hits the post`;sub='Inches away!'}
+    else{ic='•';tx=`${ev(e.p||'')}`}
+    return `<div class="sx-ev" style="border-color:${K[e.t]}"><div class="sx-min">${e.m}'</div><div class="sx-ic">${ic}</div><div style="flex:1;min-width:0">${tx}${sub?`<div class="sx-sub">${sub}</div>`:''}<div class="sx-sub" style="color:${K[e.t]}">${ev(g.n[e.t])}</div></div></div>`;
   }).join('');
   if(!h)h='<div class="sx-ev"><div style="flex:1;text-align:center;opacity:.6">A quiet match — no key events</div></div>';
   h+=`<div class="sx-ev" style="border-color:#64748b"><div class="sx-min">90'</div><div class="sx-ic">🏁</div><div style="flex:1"><b>Full time</b> ${L.sc[0]} - ${L.sc[1]}</div></div>`;
@@ -3932,6 +3991,374 @@ modeStatsHTML=function(){
   return _v9Stats.apply(this,arguments);
 };
 
+/* =====================================================================
+   DRAFT DUEL v9.2 — 13 BRAND NEW MODES + DEEPER MATCH TIMELINE
+   Every mode is local two-player. No AI.
+   ===================================================================== */
+Object.assign(MODES,{
+  DICE:{name:'DICE OF DESTINY',icon:'6',desc:'Roll a d6 every turn: snake eyes, gold packs, free re-spins and jackpots!',diff:'FUN',tag:'NEW'},
+  RISK:{name:'RISK IT ALL',icon:'!',desc:'Flip between SAFE and RISK packs. RISK gives +6 OVR or a brutal bust!',diff:'HARD',tag:'NEW'},
+  SAB:{name:'SABOTAGE',icon:'B',desc:'3 sabotage tokens each. Shrink, curse or lock your rival’s next pack!',diff:'INSANE',tag:'NEW'},
+  MOMO:{name:'MOMENTUM',icon:'F',desc:'Chain 82+ picks to build a flame meter that boosts your match attack.',diff:'MEDIUM',tag:'NEW'},
+  TUG:{name:'TUG OF WAR',icon:'T',desc:'Every pick drags the rope. Stronger picks give your team a match bonus.',diff:'FUN',tag:'NEW'},
+  BOOT:{name:'GOLDEN BOOT',icon:'K',desc:'Your top attacker scores DOUBLE every time he finds the net.',diff:'FUN',tag:'NEW'},
+  RUSH:{name:'GOAL RUSH',icon:'R',desc:'End-to-end chaos! Crazy 6-5 scorelines and nonstop action.',diff:'FUN',tag:'NEW'},
+  DOG:{name:'UNDERDOG UPRISING',icon:'U',desc:'The lower-rated team gets a +7 underdog buff at kickoff.',diff:'MEDIUM',tag:'NEW'},
+  SHARK:{name:'CARD SHARK',icon:'$',desc:'Collect same-club or same-era sets for +3, +6 or +9 OVR jackpots.',diff:'HARD',tag:'NEW'},
+  FEVER:{name:'PACK FEVER',icon:'V',desc:'Every 3rd round is a 10-player FEVER PACK with +4 OVR.',diff:'FUN',tag:'NEW'},
+  FORTRESS:{name:'HOME FORTRESS',icon:'H',desc:'Random weather changes the match: sun, rain, snow, wind or floodlights.',diff:'MEDIUM',tag:'NEW'},
+  GHOST:{name:'GHOST LEGENDS',icon:'G',desc:'2 slots per squad become haunted and fill with legends before kickoff.',diff:'FUN',tag:'NEW'},
+  LASTMAN:{name:'LAST MAN STANDING',icon:'L',desc:'3 players per side are sent off before kickoff. Academy kids step in!',diff:'INSANE',tag:'NEW'}
+});
+const V10MODES=['DICE','RISK','SAB','MOMO','TUG','BOOT','RUSH','DOG','SHARK','FEVER','FORTRESS','GHOST','LASTMAN'];
+
+const v10pick=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
+const v10all=()=>DB.flatMap(s=>s.pl);
+function v10free(p){return v10all().filter(x=>!taken(x)&&validSlots(p,x).length)}
+function v10shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function v10ban(t,s,c,extra){
+  return `<div class="dd-card glass p-2 mt-2 text-center" style="border-color:${c}66"><div class="text-sm font-black tracking-widest" style="color:${c}">${t}</div>${s?`<div class="text-xs font-bold text-slate-300 mt-1">${s}</div>`:''}${extra||''}</div>`;
+}
+function v10slice(pl,p,n){
+  const ok=pl.filter(x=>validSlots(p,x).length),bad=pl.filter(x=>!validSlots(p,x).length);
+  const out=ok.slice(0,Math.min(n,ok.length));
+  if(out.length<n)out.push(...bad.slice(0,n-out.length));
+  return v10shuffle(out);
+}
+const V10_WEATHER=[
+  {k:'SUN',name:'SUNNY',icon:'☀️',desc:'+3 ATTACK (both)',col:'#facc15'},
+  {k:'RAIN',name:'RAIN',icon:'🌧️',desc:'−4 ATTACK (both)',col:'#38bdf8'},
+  {k:'SNOW',name:'SNOW',icon:'❄️',desc:'−3 ATTACK, +2 DEFENCE (both)',col:'#e0f2fe'},
+  {k:'NIGHT',name:'FLOODLIGHT',icon:'🌙',desc:'+2 ATTACK, −1 DEFENCE (both)',col:'#a78bfa'},
+  {k:'WIND',name:'GALE',icon:'💨',desc:'One side gets +5 ATTACK',col:'#4ade80'}
+];
+const V10_DICE=[
+  {t:'SNAKE EYES',d:'Pack cut to only 3 players',c:'#ef4444'},
+  {t:'FLOP PACK',d:'Every player −4 OVR',c:'#fb923c'},
+  {t:'NORMAL PACK',d:'No twist — pure football',c:'#94a3b8'},
+  {t:'BOOST PACK',d:'Every player +3 OVR',c:'#4ade80'},
+  {t:'FREE SPIN',d:'+1 re-spin for this turn',c:'#38bdf8'},
+  {t:'JACKPOT',d:'Every player +6 OVR + an 88+ star',c:'#facc15'}
+];
+function v10Init(g){
+  g.v10=1;
+  if(g.mode==='DICE'){g.dice=null;g.diceKey=null;g.diceBonus=null}
+  if(g.mode==='RISK'){g.risk=[false,false];g.riskLog=[null,null]}
+  if(g.mode==='SAB'){g.sab=[3,3];g.sabFx=[null,null];g.sabLog=[null,null]}
+  if(g.mode==='MOMO'){g.momo=[0,0];g.momoMax=[0,0]}
+  if(g.mode==='TUG'){g.tug=0}
+  if(g.mode==='SHARK'){g.shark=[{c:{},d:{},last:0},{c:{},d:{},last:0}]}
+  if(g.mode==='FEVER'){g.fever=0}
+  if(g.mode==='FORTRESS'){g.weather=v10pick(V10_WEATHER);g.windSide=Math.random()<.5?0:1}
+  if(g.mode==='GHOST'){g.ghostLog=null}
+  if(g.mode==='LASTMAN'){g.lastmanLog=null}
+}
+const _v10Go=go;
+go=function(){
+  const r=_v10Go.apply(this,arguments);
+  try{
+    if(g&&V10MODES.includes(g.mode)){
+      v10Init(g);
+      if(document.body.dataset.scr==='match')render();
+    }
+  }catch(e){console.error(e)}
+  return r;
+};
+
+/* ---------- mode banners ---------- */
+const _v10Strip=modeStrip;
+modeStrip=function(p){
+  try{
+    if(g&&V10MODES.includes(g.mode)){
+      if(g.mode==='DICE'){
+        const d=g.dice;const info=d?V10_DICE[d-1]:null;
+        return v10ban('🎲 DICE OF DESTINY',info?`${info.d}`:'Rolling...',info?info.c:'#94a3b8',
+          `<div class="flex items-center justify-center gap-2 mt-1"><span style="font-size:2rem;line-height:1">${d?['⚀','⚁','⚂','⚃','⚄','⚅'][d-1]:'🎲'}</span><b class="text-lg" style="color:${info?info.c:'#fff'}">${info?info.t:'...'}</b></div>`);
+      }
+      if(g.mode==='RISK'&&g.risk){
+        const on=g.risk[p];const log=g.riskLog[p];
+        return v10ban('⚠️ RISK IT ALL',on?'RISK is ON: 70% +6 OVR • 30% −7 OVR':'SAFE pack: normal players',on?'#ef4444':'#4ade80',
+          `<div class="flex items-center justify-center gap-2 mt-2"><button class="dd-btn pill ${on?'primary':'ghost'}" onclick="ddRiskToggle()">${on?'⚠️ SWITCH TO SAFE':'⚡ TURN RISK ON'}</button></div>${log?`<div class="text-xs font-black mt-1" style="color:${log.indexOf('+')>=0?'#4ade80':'#f87171'}">LAST: ${log}</div>`:''}`);
+      }
+      if(g.mode==='SAB'&&g.sab){
+        const fx=g.sabFx[p^1],log=g.sabLog[p];
+        return v10ban('💣 SABOTAGE',`Your tokens: ${g.sab[p]} • Rival hex: ${fx?fx.label:'none'}`,fx?'#ef4444':'#a78bfa',
+          `<div class="flex items-center justify-center gap-2 mt-2"><button class="dd-btn ghost pill" ${g.sab[p]<1?'disabled':''} onclick="ddSabotage()">💣 SABOTAGE RIVAL (${g.sab[p]})</button></div>${log?`<div class="text-xs font-bold text-slate-400 mt-1">Last hit: ${log}</div>`:''}`);
+      }
+      if(g.mode==='MOMO'&&g.momo){
+        const n=g.momo[p]||0;
+        return v10ban('🔥 MOMENTUM',n?`${n} strong picks in a row → +${(n*1.1).toFixed(1)} attack`:'Pick 82+ OVR to light the flame',n>=4?'#f97316':'#fb923c',
+          `<div class="dd-meter mt-2"><i style="transform:scaleX(${Math.min(1,n/6)});background:linear-gradient(90deg,#facc15,#ef4444)"></i></div>`);
+      }
+      if(g.mode==='TUG'){
+        const tug=g.tug||0,pos=Math.max(5,Math.min(95,50+tug*4));
+        return v10ban('🪢 TUG OF WAR',tug>0.4?`${ev(g.n[0])} is pulling ahead (+${tug.toFixed(1)})`:tug<-.4?`${ev(g.n[1])} is pulling ahead (+${Math.abs(tug).toFixed(1)})`:'Dead level — drag the rope!','#22d3ee',
+          `<div class="relative h-3 rounded-full bg-slate-800 mt-2 overflow-hidden"><i style="position:absolute;left:0;top:0;height:100%;width:${pos}%;background:${K[0]}"></i><i style="position:absolute;right:0;top:0;height:100%;width:${100-pos}%;background:${K[1]}"></i><b style="position:absolute;left:${pos}%;top:-4px;transform:translateX(-50%);width:2px;height:20px;background:#fff"></b></div>`);
+      }
+      if(g.mode==='BOOT'){
+        const s=ddBootStar(p);
+        return v10ban('👟 GOLDEN BOOT',s?`${ev(s.n)} (${s.o} OVR) scores ×2`:'Draft a striker to unleash it','#facc15');
+      }
+      if(g.mode==='RUSH')return v10ban('🔥 GOAL RUSH','Double goal power — expect a crazy scoreline!','#f97316');
+      if(g.mode==='DOG'){
+        const a=tot(0),b=tot(1);const low=a===b?null:a<b?0:1;
+        return v10ban('🐕 UNDERDOG UPRISING',low==null?'Level squads — no buff yet':`${ev(g.n[low])} is the underdog: +7 ATTACK & DEFENCE`,'#4ade80');
+      }
+      if(g.mode==='SHARK'&&g.shark){
+        const sh=g.shark[p],bestC=Object.entries(sh.c).sort((a,b)=>b[1]-a[1])[0],bestD=Object.entries(sh.d).sort((a,b)=>b[1]-a[1])[0];
+        const desc=bestC?`Best set: ${ev(bestC[0])} ×${bestC[1]}${bestD?' • Era '+bestD[0]+'s ×'+bestD[1]:''}`:'Collect 2+ from one club or era';
+        return v10ban('🦈 CARD SHARK',desc,sh.last?'#facc15':'#38bdf8',sh.last?`<div class="text-xs font-black mt-1" style="color:#facc15">LAST BONUS +${sh.last} OVR</div>`:'');
+      }
+      if(g.mode==='FEVER'){
+        const next=3-((g.r-1)%3);const now=g.r%3===0;
+        return v10ban('🎁 PACK FEVER',now?'FEVER PACK ACTIVE: 10 players, +4 OVR, 89+ star!':`Fever pack in ${next} round${next>1?'s':''}`,'#f472b6');
+      }
+      if(g.mode==='FORTRESS'&&g.weather){
+        const w=g.weather;
+        return v10ban(`${w.icon} HOME FORTRESS — ${w.name}`,w.desc+(w.k==='WIND'?` • ${ev(g.n[g.windSide])} gets the wind`:'') ,w.col);
+      }
+      if(g.mode==='GHOST')return v10ban('👻 GHOST LEGENDS','2 slots per squad will be taken over by legends at kickoff','#a78bfa');
+      if(g.mode==='LASTMAN')return v10ban('🟥 LAST MAN STANDING','3 players per side get sent off. Academy kids replace them!','#ef4444');
+    }
+  }catch(e){console.error(e)}
+  return _v10Strip.apply(this,arguments);
+};
+
+/* ---------- interactive mode actions ---------- */
+function ddRiskToggle(){
+  if(!g||g.mode!=='RISK'||g.busy)return;
+  if(g.cur){toast('Switch RISK before you spin');return}
+  g.risk[g.t]=!g.risk[g.t];render();
+}
+function ddSabotage(){
+  if(!g||g.mode!=='SAB'||g.busy)return;
+  if(g.cur){toast('Use sabotage before you spin');return}
+  const p=g.t,r=p^1;
+  if((g.sab[p]||0)<1){toast('No sabotage tokens left');return}
+  if(g.sabFx[r]){toast('Rival is already sabotaged this round');return}
+  const need=SL(r).map((pos,i)=>[pos,i]).filter(a=>!g.L[r][a[1]]).map(a=>a[0]);
+  const kinds=['shrink','flop','curse','lock'];
+  const k=v10pick(kinds);
+  let fx={k,label:'Pack shrunk to 4 players'};
+  if(k==='flop')fx.label='All pack players −5 OVR';
+  else if(k==='curse')fx.label='Best player removed from pack';
+  else if(k==='lock'){fx.pos=v10pick(need)||'CM';fx.label='Only '+fx.pos+' players in pack'}
+  g.sab[p]--;g.sabFx[r]=fx;
+  toast('💣 SABOTAGE: '+fx.label);
+  render();
+}
+
+/* ---------- pack hooks ---------- */
+const _v10Pack=makePack;
+makePack=function(p,s){
+  let pk=_v10Pack.apply(this,arguments);
+  try{if(g)pk=v10TweakPack(p,pk)}catch(e){console.error(e)}
+  return pk;
+};
+function v10TweakPack(p,pk){
+  let pl=pk.pl.slice();
+  if(g.mode==='DICE'&&g.dice){
+    const n=g.dice;
+    if(n===1)pl=v10slice(pl,p,3);
+    else if(n===2)pl=pl.map(x=>Object.assign({},x,{o:v9clamp(x.o-4)}));
+    else if(n===4)pl=pl.map(x=>Object.assign({},x,{o:v9clamp(x.o+3)}));
+    else if(n===5){
+      if(g.diceBonus!==g.diceKey){g.diceBonus=g.diceKey;g.rr[p]=Math.min(9,(g.rr[p]||0)+1);setTimeout(()=>toast('🎲 FREE SPIN! +1 re-spin'),350)}
+    }else if(n===6){
+      pl=pl.map(x=>Object.assign({},x,{o:v9clamp(x.o+6)}));
+      const ids=new Set(pl.map(x=>x.id)),hi=v10free(p).filter(x=>x.o>=88&&!ids.has(x.id));
+      if(hi.length)pl[pl.length-1]=Object.assign({},v10pick(hi));
+    }
+  }
+  if(g.mode==='RISK'&&g.risk[p]){
+    if(Math.random()<.70){pl=pl.map(x=>Object.assign({},x,{o:v9clamp(x.o+6)}));g.riskLog[p]='WIN +6';toast('⚠️ RISK WON! Every player +6 OVR')}
+    else{pl=pl.map(x=>Object.assign({},x,{o:v9clamp(x.o-7)}));if(Math.random()<.5)pl=v10slice(pl,p,4);g.riskLog[p]='BUST −7';toast('💥 RISK BUST! Pack cursed')}
+    g.risk[p]=false;
+  }
+  if(g.mode==='SAB'&&g.sabFx[p]){
+    const fx=g.sabFx[p];g.sabFx[p]=null;g.sabLog[p]=fx.label;
+    if(fx.k==='shrink')pl=v10slice(pl,p,4);
+    else if(fx.k==='flop')pl=pl.map(x=>Object.assign({},x,{o:v9clamp(x.o-5)}));
+    else if(fx.k==='curse'){const b=pl.slice().sort((a,b)=>b.o-a.o)[0];if(pl.length>1&&b)pl=pl.filter(x=>x!==b)}
+    else if(fx.k==='lock'){const f=pl.filter(x=>x.p===fx.pos);if(f.length)pl=f}
+    setTimeout(()=>toast('💣 SABOTAGED: '+fx.label),350);
+  }
+  if(g.mode==='FEVER'&&g.r%3===0){
+    const ids=new Set(pl.map(x=>x.id)),extra=v10free(p).filter(x=>!ids.has(x.id));
+    while(pl.length<10&&extra.length){const x=extra.splice(Math.floor(Math.random()*extra.length),1)[0];pl.push(Object.assign({},x));ids.add(x.id)}
+    pl=v10slice(pl,p,10);
+    pl=pl.map(x=>Object.assign({},x,{o:v9clamp(x.o+4)}));
+    const hi=extra.filter(x=>x.o>=89);
+    if(hi.length){const hx=v10pick(hi);pl[pl.length-1]=Object.assign({},hx,{o:v9clamp(hx.o+4)})}
+    pk={...pk,n:'FEVER PACK',y:'MULTI',pack:true};
+    setTimeout(()=>toast('🎁 FEVER PACK! 10 players +4 OVR'),350);
+  }
+  return {...pk,pl};
+}
+
+/* ---------- place hook ---------- */
+const _v10Place=placeAt;
+placeAt=function(p,slot,x){
+  try{
+    if(g&&V10MODES.includes(g.mode)){
+      if(g.mode==='MOMO'){
+        g.momo=g.momo||[0,0];g.momoMax=g.momoMax||[0,0];
+        if(x.o>=82){g.momo[p]=Math.min(6,(g.momo[p]||0)+1);g.momoMax[p]=Math.max(g.momoMax[p]||0,g.momo[p]);if(g.momo[p]>=3){const msg='🔥 MOMENTUM x'+g.momo[p]+' — +'+(g.momo[p]*1.1).toFixed(1)+' attack';setTimeout(()=>toast(msg),350)}}
+        else{if((g.momo[p]||0)>=3)setTimeout(()=>toast('💨 Momentum lost'),300);g.momo[p]=0}
+      }
+      if(g.mode==='TUG'){
+        g.tug=Math.max(-12,Math.min(12,(g.tug||0)+(x.o-76)*0.35*(p===0?1:-1)));
+      }
+      if(g.mode==='SHARK'&&!x._sharkDone){
+        x._sharkDone=1;
+        const sh=g.shark[p],club=x.c,dec=Math.floor((+x.y||2024)/10)*10;
+        sh.c[club]=(sh.c[club]||0)+1;sh.d[dec]=(sh.d[dec]||0)+1;
+        const nc=sh.c[club],nd=sh.d[dec];
+        const bonus=Math.max(nc>=4?9:nc>=3?6:nc>=2?3:0,nd>=4?9:nd>=3?6:nd>=2?3:0);
+        if(bonus){x.o=v9clamp(x.o+bonus);sh.last=bonus;setTimeout(()=>toast('🦈 CARD SHARK! Set bonus +'+bonus+' OVR'),350)}
+      }
+    }
+  }catch(e){console.error(e)}
+  return _v10Place.apply(this,arguments);
+};
+
+/* ---------- draft end hooks ---------- */
+const _v10End=endDraft;
+endDraft=function(){
+  try{
+    if(g&&V10MODES.includes(g.mode)){
+      if(g.mode==='GHOST'&&!g.ghostLog){
+        const used=new Set();
+        [0,1].forEach(q=>g.L[q].forEach(x=>{if(x)used.add(x.id)}));
+        [0,1].forEach(q=>{
+          const slots=SL(q),idxs=v10shuffle([...Array(11).keys()]).slice(0,2);
+          idxs.forEach(i=>{
+            const pos=slots[i];
+            let cand=v10all().filter(x=>x.o>=89&&!used.has(x.id)&&(AC[pos]||[pos]).includes(x.p));
+            if(!cand.length)cand=v10all().filter(x=>x.o>=87&&!used.has(x.id)&&(AC[pos]||[pos]).includes(x.p));
+            if(!cand.length)cand=v10all().filter(x=>x.o>=87&&!used.has(x.id));
+            if(!cand.length)return;
+            const x=v10pick(cand);used.add(x.id);
+            g.L[q][i]=Object.assign({},x,{p:pos,o:v9clamp(x.o+2),ghost:true});
+          });
+        });
+        g.ghostLog='2 ghost legends per squad';
+        setTimeout(()=>toast('👻 GHOST LEGENDS joined both squads!'),500);
+      }
+      if(g.mode==='LASTMAN'&&!g.lastmanLog){
+        [0,1].forEach(q=>{
+          const slots=SL(q),idxs=v10shuffle([...Array(11).keys()]).slice(0,3);
+          idxs.forEach(i=>{const pos=slots[i];g.L[q][i]={id:'lm'+q+i+Date.now()+Math.floor(Math.random()*99),n:'Academy '+pos,p:pos,o:58,c:'xx',y:'2024',acad:true,red:true}});
+        });
+        g.lastmanLog='3 red cards per squad';
+        setTimeout(()=>toast('🟥 3 players sent off per side — academy kids are in!'),500);
+      }
+    }
+  }catch(e){console.error(e)}
+  return _v10End.apply(this,arguments);
+};
+
+/* ---------- match hooks (called from the sim engine) ---------- */
+function ddMatchTune(atk,def){
+  if(!g)return;
+  if(g.mode==='MOMO'){
+    const a=g.momo||[0,0];
+    atk[0]+=a[0]*1.1;def[0]+=a[0]*.6;atk[1]+=a[1]*1.1;def[1]+=a[1]*.6;
+  }
+  if(g.mode==='TUG'){
+    const t=Math.max(-10,Math.min(10,g.tug||0));
+    atk[0]+=t*.7;def[0]+=t*.4;atk[1]-=t*.7;def[1]-=t*.4;
+  }
+  if(g.mode==='DOG'){
+    const a=tot(0),b=tot(1),low=a===b?-1:a<b?0:1;
+    if(low>=0){atk[low]+=7;def[low]+=7}
+  }
+  if(g.mode==='FORTRESS'&&g.weather){
+    const w=g.weather.k;
+    if(w==='SUN'){atk[0]+=3;atk[1]+=3}
+    else if(w==='RAIN'){atk[0]-=4;atk[1]-=4;def[0]+=1;def[1]+=1}
+    else if(w==='SNOW'){atk[0]-=3;atk[1]-=3;def[0]+=2;def[1]+=2}
+    else if(w==='NIGHT'){atk[0]+=2;atk[1]+=2;def[0]-=1;def[1]-=1}
+    else if(w==='WIND'){const s=g.windSide||0;atk[s]+=5;atk[1-s]-=2}
+  }
+}
+function ddShotMult(){return g&&g.mode==='RUSH'?1.45:1}
+function ddGoalMult(a){return g&&g.mode==='RUSH'?2.1:1}
+function ddBootStar(p){
+  const L=((g&&g.L[p])||[]).filter(Boolean).filter(x=>['ST','LW','RW','AM','LM','RM'].includes(x.p));
+  if(!L.length)return null;
+  return L.slice().sort((a,b)=>b.o-a.o)[0];
+}
+function ddBootGoal(a,s){
+  if(!g||g.mode!=='BOOT')return false;
+  const st=ddBootStar(a);
+  return !!st&&st.id===s.id;
+}
+function ddMatchNote(){
+  if(!g)return '';
+  if(g.mode==='FORTRESS'&&g.weather)return ' • '+g.weather.icon+' '+g.weather.name;
+  if(g.mode==='RUSH')return ' • 🔥 GOAL RUSH';
+  if(g.mode==='BOOT')return ' • 👟 GOLDEN BOOT';
+  if(g.mode==='DOG')return ' • 🐕 UNDERDOG BUFF';
+  if(g.mode==='MOMO')return ' • 🔥 MOMENTUM';
+  if(g.mode==='TUG')return ' • 🪢 TUG OF WAR';
+  if(g.mode==='GHOST')return ' • 👻 GHOST LEGENDS';
+  if(g.mode==='LASTMAN')return ' • 🟥 LAST MAN STANDING';
+  return '';
+}
+
+/* ---------- result screen extras ---------- */
+const _v10Stats=modeStatsHTML;
+modeStatsHTML=function(){
+  try{
+    if(g&&V10MODES.includes(g.mode)){
+      let title='',val='',sub='';
+      if(g.mode==='DICE'){
+        const d=g.dice?V10_DICE[g.dice-1]:null;
+        title='DICE OF DESTINY';val=d?d.t:'—';sub=d?d.d:'';
+      }else if(g.mode==='RISK'){
+        title='RISK IT ALL';val='RISK LOG';sub=(g.riskLog||[]).filter(Boolean).join(' • ')||'No risks taken';
+      }else if(g.mode==='SAB'){
+        title='SABOTAGE';val=g.sab[0]+' vs '+g.sab[1]+' TOKENS LEFT';sub=(g.sabLog||[]).filter(Boolean).join(' • ')||'No sabotage used';
+      }else if(g.mode==='MOMO'){
+        const mx=Math.max(0,...(g.momoMax||[0,0]));title='MOMENTUM';val='BEST STREAK x'+mx;sub=mx?'+'+((mx*1.1).toFixed(1))+' match attack':'No 82+ streak built';
+      }else if(g.mode==='TUG'){
+        const t=g.tug||0;title='TUG OF WAR';val=Math.abs(t)<.4?'DEAD LEVEL':(t>0?g.n[0]:g.n[1])+' +'+Math.abs(t).toFixed(1);sub='Stronger picks dragged the rope';
+      }else if(g.mode==='BOOT'){
+        const a=ddBootStar(0),b=ddBootStar(1);title='GOLDEN BOOT';val=(a?a.n:'—')+' vs '+(b?b.n:'—');sub='Their goals counted double';
+      }else if(g.mode==='RUSH'){
+        title='GOAL RUSH';val=(g.lastMatch?g.lastMatch.sc.join(' - '):'—');sub='Double goal power all match';
+      }else if(g.mode==='DOG'){
+        const a=tot(0),b=tot(1),low=a===b?-1:a<b?0:1;title='UNDERDOG UPRISING';val=low<0?'LEVEL SQUADS':g.n[low];sub=low<0?'No buff needed':'+7 attack & defence at kickoff';
+      }else if(g.mode==='SHARK'){
+        title='CARD SHARK';val='SET BONUS +'+(Math.max(g.shark[0].last||0,g.shark[1].last||0))+' OVR';sub='2 = +3 • 3 = +6 • 4+ = +9';
+      }else if(g.mode==='FEVER'){
+        title='PACK FEVER';val='3 FEVER PACKS';sub='10 players • +4 OVR • 89+ star';
+      }else if(g.mode==='FORTRESS'&&g.weather){
+        title='HOME FORTRESS';val=g.weather.icon+' '+g.weather.name;sub=g.weather.desc;
+      }else if(g.mode==='GHOST'){
+        title='GHOST LEGENDS';val='2 LEGENDS PER SQUAD';sub='They joined at kickoff';
+      }else if(g.mode==='LASTMAN'){
+        title='LAST MAN STANDING';val='3 RED CARDS PER SQUAD';sub='Academy kids stepped in';
+      }
+      if(val)return `<div class="dd-card glass p-3 mt-4 text-center"><div class="dd-tag">${title}</div><div class="text-2xl font-black" style="color:#facc15">${val}</div>${sub?`<div class="text-xs font-bold text-slate-400 mt-1">${sub}</div>`:''}</div>`;
+    }
+  }catch(e){console.error(e)}
+  return _v10Stats.apply(this,arguments);
+};
+
+/* ---------- reveal/render hook: dice roll at turn start ---------- */
+const _v10Render=render;
+render=function(){
+  try{
+    if(g&&g.mode==='DICE'&&!g.cur&&!g.busy){
+      const key=g.t+':'+g.r;
+      if(g.diceKey!==key){g.diceKey=key;g.dice=1+Math.floor(Math.random()*6)}
+    }
+  }catch(e){console.error(e)}
+  return _v10Render.apply(this,arguments);
+};
+
 /* ---------- REVEAL SPIN engine (v9.1 — FC-style club -> position -> player pick) ---------- */
 let REV_TIMERS=[],REV_BUSY=false,REV_STATE=null;
 function ddRevClear(){REV_TIMERS.forEach(clearTimeout);REV_TIMERS=[]}
@@ -4127,7 +4554,7 @@ try{ddLiveSet(SET.live!==false)}catch(e){}
 /* ---------- settings: live background toggle ---------- */
 
 /* ---------- v9.1 in-app updater ---------- */
-const DD_APP_VER='9.1';
+const DD_APP_VER='9.2';
 function ddVerCmp(a,b){
   const pa=String(a).split('.').map(n=>parseInt(n,10)||0);
   const pb=String(b).split('.').map(n=>parseInt(n,10)||0);

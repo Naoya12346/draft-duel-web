@@ -74,6 +74,8 @@ jobs:
           cp "native/apk/file_paths.xml" android/app/src/main/res/xml/file_paths.xml
           python3 native/apk/patch_manifest.py
           python3 native/apk/patch_gradle.py
+          cp "native/apk/splash/dd_splash_icon.xml" android/app/src/main/res/drawable/dd_splash_icon.xml
+          python3 native/apk/patch_splash.py
 
       - name: Decode release keystore
         run: |
@@ -83,7 +85,7 @@ jobs:
       - name: Build signed release APK
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+'; then VERSION="9.1"; fi
+          if ! echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+'; then VERSION="9.2"; fi
           chmod +x android/gradlew
           cd android
           ./gradlew assembleRelease --no-daemon \

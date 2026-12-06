@@ -1,6 +1,6 @@
 {
-  "version": "9.1",
+  "version": "9.2",
   "apk": "https://github.com/Naoya12346/draft-duel-web/releases/latest/download/DraftDuel.apk",
   "page": "https://github.com/Naoya12346/draft-duel-web/releases/latest",
-  "notes": "FC-style club -> position -> player draft picks, signed release APK, in-app updates."
+  "notes": "13 brand-new modes, deeper match timeline with dribbles/tackles, Material 3 splash screen and 31 new 2014-2025 squads."
 }
