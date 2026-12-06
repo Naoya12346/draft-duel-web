@@ -1288,6 +1288,9 @@ option{background:#121624;color:#f2f5fb}
 .rb{background:linear-gradient(180deg,#141a2a,#0a0e19 50%,#141a2a)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 8px 18px rgba(0,0,0,.7),inset 0 -8px 18px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06)!important}
 .rb::after{background:linear-gradient(180deg,rgba(5,6,11,.82),transparent 24%,transparent 76%,rgba(5,6,11,.82))!important}
 .rb .text-white,.rb .text-4xl,.rb .font-bold,.rb .text-2xl{color:#f2f5fb!important}
+/* ---------- card markers ---------- */
+.dd-ycard{display:inline-block;width:10px;height:14px;border-radius:2.5px;vertical-align:-2px;margin-left:5px;background:linear-gradient(155deg,#fff4a3 0%,#fde047 34%,#f5b800 70%,#d97706 100%);box-shadow:0 1px 3px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.45),inset 0 -2px 3px rgba(180,83,9,.45)}
+.dd-ycard.lg{width:15px;height:21px;border-radius:3px;margin:0;vertical-align:middle;box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -3px 4px rgba(180,83,9,.5),0 0 10px rgba(251,191,36,.35)}
 /* ---------- match / stats panels ---------- */
 .simline{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;border-left-width:3px;color:#c7d0e0!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
 .sx-tbl td{border-top-color:var(--border)}
@@ -2925,7 +2928,7 @@ function sxSummary(L){
     +sxBar('EXPECTED GOALS',L.xg[0],L.xg[1],v=>(+v).toFixed(2))
     +sxBar('CORNERS',L.corners[0],L.corners[1])
     +sxBar('FOULS',L.fouls[0],L.fouls[1])
-    +sxBar('YELLOW CARDS',L.yc[0],L.yc[1])
+    +sxBar('<span class="dd-ycard" style="width:12px;height:17px;margin:0 6px 0 0;vertical-align:-3px"></span>YELLOW CARDS',L.yc[0],L.yc[1])
     +`<div class="dd-card glass p-3 mt-3"><div class="dd-tag mb-1">KEY PERFORMERS</div>
       ${line('⚽','Top scorer',top('g'),'g')}${line('🅰️','Most assists',top('a'),'a')}${line('🧤','Most saves',top('sv'),'sv')}
       ${best.map(x=>`<div class="sx-kp"><span>⭐ Best — <i style="color:${K[x.t]};font-style:normal">${ev(g.n[x.t])}</i></span><b>${ev(x.n)} (${x.r.toFixed(1)})</b></div>`).join('')}</div>`;
@@ -2934,7 +2937,7 @@ function sxPlayers(L){
   const q=g.sxQ||0;
   const rows=L.players[q].map(x=>{
     const mot=L.motm&&L.motm.n==x.n&&L.motm.t==q;
-    return `<tr><td class="nm"><span class="dd-tag" style="margin-right:5px">${x.p}</span>${ev(x.n)}${mot?' ⭐':''}${x.yc?' 🟨':''}${x.p=='GK'&&x.sv?` <span class="sx-gk">🧤${x.sv}</span>`:''}</td>
+    return `<tr><td class="nm"><span class="dd-tag" style="margin-right:5px">${x.p}</span>${ev(x.n)}${mot?' ⭐':''}${x.yc?'<span class="dd-ycard" title="Yellow card"></span>':''}${x.p=='GK'&&x.sv?` <span class="sx-gk">🧤${x.sv}</span>`:''}</td>
       <td>${x.g?`<b style="color:#facc15">${x.g}</b>`:'·'}</td><td>${x.a?`<b style="color:#38bdf8">${x.a}</b>`:'·'}</td><td>${x.sh}</td><td>${x.pas}</td>
       <td><span class="sx-r" style="background:${ratingCol(x.r)}">${x.r.toFixed(1)}</span></td></tr>`;
   }).join('');
@@ -2947,7 +2950,7 @@ function sxTimeline(L){
   let h=evs.map(e=>{
     let ic='',tx='';
     if(e.k=='goal'){sc[e.t]++;ic='⚽';tx=`<b>GOAL</b> — ${ev(e.p)}${e.a?`<div class="sx-sub">🅰️ Assist: ${ev(e.a)}</div>`:''}<div class="sx-sub">${sc[0]} - ${sc[1]}</div>`}
-    else if(e.k=='yc'){ic='🟨';tx=`Yellow card — ${ev(e.p)}`}
+    else if(e.k=='yc'){ic='<span class="dd-ycard lg"></span>';tx=`Yellow card — ${ev(e.p)}`}
     else if(e.k=='save'){ic='🧤';tx=`Big save by ${ev(e.p)}<div class="sx-sub">Shot by ${ev(e.a)}</div>`}
     else{ic='😮';tx=`${ev(e.p)} hits the post`}
     return `<div class="sx-ev" style="border-color:${K[e.t]}"><div class="sx-min">${e.m}'</div><div class="sx-ic">${ic}</div><div style="flex:1;min-width:0">${tx}<div class="sx-sub" style="color:${K[e.t]}">${ev(g.n[e.t])}</div></div></div>`;
@@ -3549,13 +3552,13 @@ sbar=function(p){
   return _ddSbar.apply(this,arguments);
 };
 </script><script>
-/* ===== DRAFT DUEL v8 MUSIC ENGINE ===== */
+/* ===== DRAFT DUEL v8.1 MUSIC PLAYER (your own songs, saved on device) ===== */
 (function(){
   const LSg=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
   const LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-  /* the five tracks the player asked for — they are added from the device */
+  /* five ready slots for the songs the player wants */
   const WISH=[
     ['Dai Dai','Shakira'],
     ['Waka Waka','Shakira'],
@@ -3566,163 +3569,11 @@ sbar=function(p){
 
   let on=LSg('dd_music','1')!=='0';
   let vol=clamp(parseFloat(LSg('dd_mvol','0.7'))||0.7,0,1);
-  let ctx=null,master=null,comp=null,noise=null;
-  let timer=null,stepI=0,nextT=0,switchTimer=null,curMix=null;
-  let current=null,lastId=null,audioEl=null;
-  let tracks=[];
+  let db=null,tracks=[],current=null,lastId=null,audioEl=null;
   const urls={};
+  let busy=false;
 
-  /* ---------- mixes ---------- */
-  const MIXES=[
-    {id:'mix1',title:'Kick Off',artist:'Stadium Mix',bpm:118,root:57,prog:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],lead:[0,4,2,7,4,9,7,4,2,0,4,7,9,7,4,2],kick:[0,4,8,12],snare:[4,12],hat:2,leadType:'square'},
-    {id:'mix2',title:'Afro Night',artist:'Stadium Mix',bpm:104,root:54,prog:[[0,3,7],[5,8,12],[7,10,14],[0,3,10]],lead:[0,3,5,7,10,7,5,3,0,5,7,12,10,7,5,3],kick:[0,6,8,14],snare:[4,12],hat:1,leadType:'triangle'},
-    {id:'mix3',title:'Latin Heat',artist:'Stadium Mix',bpm:100,root:50,prog:[[0,3,7],[8,12,15],[5,8,12],[7,10,14]],lead:[0,3,7,10,7,5,3,7,0,10,12,10,7,5,3,0],kick:[0,3,8,11],snare:[4,12],hat:1,leadType:'sawtooth'},
-    {id:'mix4',title:'Dream Run',artist:'Stadium Mix',bpm:86,root:60,prog:[[0,4,7],[5,9,12],[7,11,14],[9,12,16]],lead:[7,9,12,9,7,4,2,4,7,9,12,14,12,9,7,4],kick:[0,8],snare:[4,12],hat:0,leadType:'sine'},
-    {id:'mix5',title:'Hype Mode',artist:'Stadium Mix',bpm:140,root:52,prog:[[0,3,7],[10,14,17],[8,12,15],[5,8,12]],lead:[0,3,7,10,7,3,5,7,12,10,7,5,3,0,3,5],kick:[0,4,8,12],snare:[4,12],hat:1,leadType:'square'}
-  ];
-  const mf=m=>440*Math.pow(2,(m-69)/12);
-
-  /* ---------- audio graph ---------- */
-  function ensureCtx(){
-    if(ctx)return ctx;
-    try{
-      const C=window.AudioContext||window.webkitAudioContext;
-      if(!C)return null;
-      ctx=new C();
-      comp=ctx.createDynamicsCompressor();
-      comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=3.2;comp.attack.value=.004;comp.release.value=.18;
-      master=ctx.createGain();master.gain.value=vol;
-      comp.connect(master);master.connect(ctx.destination);
-      const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.35),ctx.sampleRate),d=b.getChannelData(0);
-      for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-      noise=b;
-      return ctx;
-    }catch(e){ctx=null;return null}
-  }
-  function ekick(t,lvl){
-    const o=ctx.createOscillator(),g=ctx.createGain();
-    o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(44,t+.13);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl||.85,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.26);
-    o.connect(g);g.connect(comp);o.start(t);o.stop(t+.3);
-  }
-  function esnare(t){
-    const s=ctx.createBufferSource();s.buffer=noise;
-    const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1900;bp.Q.value=.8;
-    const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.17);
-    s.connect(bp);bp.connect(g);g.connect(comp);s.start(t);s.stop(t+.2);
-  }
-  function ehat(t,lvl){
-    const s=ctx.createBufferSource();s.buffer=noise;
-    const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=7200;
-    const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl||.07,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.06);
-    s.connect(hp);hp.connect(g);g.connect(comp);s.start(t);s.stop(t+.08);
-  }
-  function ebass(m,t,dur){
-    const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
-    o.type='sawtooth';o.frequency.setValueAtTime(mf(m),t);
-    lp.type='lowpass';lp.frequency.value=340;lp.Q.value=6;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(lp);lp.connect(g);g.connect(comp);o.start(t);o.stop(t+dur+.05);
-  }
-  function epad(notes,t,dur){
-    notes.forEach((n,i)=>{
-      const o=ctx.createOscillator(),g=ctx.createGain();
-      o.type=i===0?'triangle':'sine';o.frequency.value=mf(n);o.detune.value=(i-1)*6;
-      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.35);g.gain.setValueAtTime(.055,t+dur*.55);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-      o.connect(g);g.connect(comp);o.start(t);o.stop(t+dur+.05);
-    });
-  }
-  function elead(type,m,t,dur,lvl){
-    const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
-    o.type=type;o.frequency.value=mf(m);
-    lp.type='lowpass';lp.frequency.value=2600;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl||.1,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(lp);lp.connect(g);g.connect(comp);o.start(t);o.stop(t+dur+.04);
-  }
-
-  function stopNodes(){
-    clearInterval(timer);timer=null;clearTimeout(switchTimer);switchTimer=null;
-    if(audioEl){try{audioEl.onended=null;audioEl.pause();audioEl.removeAttribute('src');audioEl.load();}catch(e){}audioEl=null}
-    if(master&&ctx){try{master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.0001,ctx.currentTime,.06);}catch(e){}}
-  }
-
-  function tickMix(){
-    if(!ctx||!curMix)return;
-    const m=curMix;
-    const stepDur=(60/m.bpm)/4;
-    try{
-      while(nextT<ctx.currentTime+.16){
-        const s=stepI%16,bar=Math.floor(stepI/16),t=nextT;
-        if(stepI>=128){ if(!switchTimer){switchTimer=setTimeout(()=>{switchTimer=null;playNext();},Math.max(40,(nextT-ctx.currentTime)*1000));} return; }
-        if(m.kick.indexOf(s)>=0)ekick(t,.85);
-        if(m.snare.indexOf(s)>=0)esnare(t);
-        if(m.hat&&s%m.hat===0)ehat(t,.06);
-        const ch=m.prog[bar%m.prog.length];
-        if(s%4===0)ebass(m.root-12+ch[0],t,stepDur*3.4);
-        if(s===0)epad(ch.map(n=>m.root+12+n),t,stepDur*15);
-        if([0,2,3,6,8,10,11,14].indexOf(s)>=0){
-          const deg=m.lead[(bar*16+s)%m.lead.length];
-          elead(m.leadType,m.root+12+deg,t,stepDur*1.6,.085);
-        }
-        nextT+=stepDur;stepI++;
-      }
-    }catch(e){}
-  }
-
-  function playMix(m){
-    const c=ensureCtx();if(!c||!master)return;
-    if(c.state==='suspended')c.resume().catch(()=>{});
-    master.gain.cancelScheduledValues(c.currentTime);
-    master.gain.setTargetAtTime(vol,c.currentTime,.08);
-    curMix=m;stepI=0;nextT=c.currentTime+.09;
-    clearInterval(timer);timer=setInterval(tickMix,35);tickMix();
-  }
-  function playFile(t){
-    const c=ensureCtx();if(c&&c.state==='suspended')c.resume().catch(()=>{});
-    let u=urls[t.id];
-    if(!u&&t.blob){u=urls[t.id]=URL.createObjectURL(t.blob)}
-    if(!u)return false;
-    try{
-      const el=new Audio(u);
-      audioEl=el;el.volume=vol;el.preload='auto';
-      el.onended=()=>{if(current&&current.id===t.id)playNext()};
-      el.onerror=()=>{if(current&&current.id===t.id)setTimeout(playNext,700)};
-      el.play().catch(()=>{});
-      return true;
-    }catch(e){return false}
-  }
-
-  function playNext(){
-    if(!on)return;
-    stopNodes();
-    const files=tracks.map(t=>({kind:'file',id:t.id,title:t.title,artist:t.artist||'YOUR LIBRARY',blob:t.blob}));
-    const mixes=MIXES.map(m=>({kind:'mix',id:m.id,title:m.title,artist:'STADIUM MIX',mix:m}));
-    let pool;
-    if(files.length&&Math.random()<.6)pool=files.concat(mixes);else pool=mixes.concat(files);
-    if(!pool.length)return;
-    let pick=pool[Math.floor(Math.random()*pool.length)];
-    if(pool.length>1&&pick.id===lastId){
-      const i=pool.indexOf(pick);pick=pool[(i+1+Math.floor(Math.random()*(pool.length-1)))%pool.length];
-    }
-    lastId=pick.id;current=pick;
-    if(pick.kind==='file'){ if(!playFile(pick)){current=null;return} }
-    else playMix(pick.mix);
-    sync();
-  }
-
-  function toggle(){
-    on=!on;LSs('dd_music',on?'1':'0');
-    if(on){ensureCtx();if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});playNext();}
-    else stopNodes();
-    sync();
-  }
-  function setVol(v){
-    vol=clamp(v/100,0,1);LSs('dd_mvol',String(vol));
-    if(master&&ctx){try{master.gain.setTargetAtTime(vol,ctx.currentTime,.05)}catch(e){}}
-    if(audioEl)audioEl.volume=vol;
-  }
-
-  /* ---------- user tracks (IndexedDB) ---------- */
+  /* ---------- storage (IndexedDB keeps the actual audio files) ---------- */
   function openDB(){
     return new Promise((res,rej)=>{
       try{
@@ -3733,50 +3584,132 @@ sbar=function(p){
       }catch(e){rej(e)}
     });
   }
+  async function getDB(){
+    if(!db)db=await openDB();
+    return db;
+  }
   async function loadTracks(){
     try{
-      if(!db)db=await openDB();
+      const d=await getDB();
       tracks=await new Promise((res,rej)=>{
-        const tx=db.transaction('tracks','readonly'),q=tx.objectStore('tracks').getAll();
+        const tx=d.transaction('tracks','readonly'),q=tx.objectStore('tracks').getAll();
         q.onsuccess=()=>res(q.result||[]);
         q.onerror=()=>rej(q.error);
       });
     }catch(e){tracks=[]}
+    /* ask the browser/WebView not to evict our saved songs */
+    try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
   }
   async function saveTrack(t){
     try{
-      if(!db)db=await openDB();
-      await new Promise((res,rej)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put(t);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
-    }catch(e){}
-    tracks.push(t);
-    try{urls[t.id]=URL.createObjectURL(t.blob)}catch(e){}
+      const d=await getDB();
+      await new Promise((res,rej)=>{
+        const tx=d.transaction('tracks','readwrite');
+        tx.objectStore('tracks').put(t);
+        tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+      });
+      tracks=tracks.filter(x=>x.id!==t.id);
+      tracks.push(t);
+      if(urls[t.id]){try{URL.revokeObjectURL(urls[t.id])}catch(e){}delete urls[t.id]}
+      return true;
+    }catch(e){return false}
   }
   async function delTrack(id){
     try{
-      if(!db)db=await openDB();
-      await new Promise((res,rej)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});
+      const d=await getDB();
+      await new Promise((res,rej)=>{
+        const tx=d.transaction('tracks','readwrite');
+        tx.objectStore('tracks').delete(id);
+        tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+      });
     }catch(e){}
     tracks=tracks.filter(t=>t.id!==id);
     if(urls[id]){try{URL.revokeObjectURL(urls[id])}catch(e){}delete urls[id]}
+  }
+
+  /* ---------- playback ---------- */
+  function stopAudio(){
+    if(!audioEl)return;
+    try{audioEl.onended=null;audioEl.onerror=null;audioEl.pause();audioEl.removeAttribute('src');audioEl.load()}catch(e){}
+    audioEl=null;
+  }
+  function playTrack(t){
+    let u=urls[t.id];
+    if(!u&&t.blob){try{u=urls[t.id]=URL.createObjectURL(t.blob)}catch(e){}}
+    if(!u)return false;
+    try{
+      const el=new Audio(u);
+      audioEl=el;el.volume=vol;el.preload='auto';
+      el.onended=()=>{if(current&&current.id===t.id)playNext()};
+      el.onerror=()=>{if(!current||current.id!==t.id)return;const others=tracks.filter(x=>x.id!==t.id);if(others.length)setTimeout(playNext,800);else{current=null;stopAudio();sync()}};
+      const pr=el.play();
+      if(pr&&pr.catch)pr.catch(()=>{});
+      return true;
+    }catch(e){return false}
+  }
+  function playNext(){
+    if(!on)return;
+    if(!tracks.length){stopAudio();current=null;sync();return}
+    stopAudio();
+    let pool=tracks;
+    if(tracks.length>1){
+      const rest=tracks.filter(t=>t.id!==lastId);
+      if(rest.length)pool=rest;
+    }
+    const pick=pool[Math.floor(Math.random()*pool.length)]||tracks[0];
+    lastId=pick.id;current=pick;
+    if(!playTrack(pick))current=null;
+    sync();
+  }
+  function toggle(){
+    on=!on;LSs('dd_music',on?'1':'0');
+    if(on){busy=false;playNext();}
+    else{stopAudio();current=null;}
+    sync();
+  }
+  function setVol(v){
+    vol=clamp(v/100,0,1);LSs('dd_mvol',String(vol));
+    if(audioEl)audioEl.volume=vol;
+  }
+
+  /* ---------- adding songs ---------- */
+  function wishFor(name){
+    const raw=String(name||'').toLowerCase().replace(/\.[a-z0-9]+$/i,'').replace(/[^a-z0-9]+/g,' ').trim();
+    if(raw.length<4)return null;
+    const n=' '+raw+' ';
+    for(let i=0;i<WISH.length;i++){
+      const t=' '+WISH[i][0].toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+      if(n.includes(t.trim())||t.includes(n.trim()))return WISH[i];
+    }
+    return null;
+  }
+  async function addFiles(list,slot){
+    if(busy)return;busy=true;
+    try{
+      const fs=Array.from(list||[]).slice(0,30);
+      for(let i=0;i<fs.length;i++){
+        const f=fs[i];
+        if(!f||!/^audio\//.test(f.type||'audio/'))continue;
+        let meta=(slot>=0&&i===0)?WISH[slot]:(slot<0?wishFor(f.name):null);
+        if(meta&&tracks.some(t=>t.title===meta[0]))meta=null;
+        const title=meta?meta[0]:String(f.name||'Audio').replace(/\.[a-z0-9]+$/i,'').slice(0,60);
+        const artist=meta?meta[1]:'Your Library';
+        /* skip exact duplicates so the same song is not stored twice */
+        const dup=tracks.find(t=>t.title===title&&t.size&&f.size&&t.size===f.size);
+        if(dup)continue;
+        const t={id:'t'+Date.now()+'_'+Math.random().toString(36).slice(2,7),title,artist,size:f.size||0,added:Date.now(),blob:f};
+        await saveTrack(t);
+      }
+    }catch(e){}
+    busy=false;
+    sync();
+    if(on&&!current)playNext();
   }
   function pick(slot){
     try{
       const inp=document.createElement('input');
       inp.type='file';inp.accept='audio/*';inp.multiple=true;inp.style.display='none';
-      inp.onchange=async()=>{
-        const fs=Array.from(inp.files||[]).slice(0,20);
-        for(let i=0;i<fs.length;i++){
-          const f=fs[i];
-          const meta=(slot>=0&&i===0)?WISH[slot]:null;
-          const title=meta?meta[0]:String(f.name||'Audio').replace(/\.[a-z0-9]+$/i,'').slice(0,60);
-          const artist=meta?meta[1]:'Your Library';
-          const t={id:'t'+Date.now()+'_'+Math.random().toString(36).slice(2,7),title,artist,blob:f};
-          await saveTrack(t);
-        }
-        sync();
-        if(on&&!current)playNext();
-        try{inp.remove()}catch(e){}
-      };
+      inp.onchange=()=>{const fs=Array.from(inp.files||[]);addFiles(fs,slot);try{inp.remove()}catch(e){}};
       document.body.appendChild(inp);inp.click();
     }catch(e){}
   }
@@ -3790,8 +3723,8 @@ sbar=function(p){
     const slotRows=WISH.map((w,i)=>{
       const t=tracks.find(x=>x.title===w[0]);
       return `<div class="dd-mrow">
-        ${eq(live?'':'off')}
-        <div class="mt"><b>${esc(w[0])}</b><small>${esc(w[1])}${t?' • READY':' • NOT ADDED'}</small></div>
+        ${eq(live&&t&&current&&current.id===t.id?'':'off')}
+        <div class="mt"><b>${esc(w[0])}</b><small>${esc(w[1])}${t?' • SAVED':' • NOT ADDED'}</small></div>
         ${t?`<span class="ok">READY</span><button class="rm" onclick="ddMusicRemove('${t.id}')" aria-label="Remove">✕</button>`:`<button class="add" onclick="ddMusicPick(${i})">ADD</button>`}
       </div>`;
     }).join('');
@@ -3799,16 +3732,17 @@ sbar=function(p){
     const libRows=lib.map(t=>`<div class="dd-mrow">
         ${eq(live&&current&&current.id===t.id?'':'off')}
         <div class="mt"><b>${esc(t.title)}</b><small>${esc(t.artist||'YOUR LIBRARY')}</small></div>
-        <button class="rm" onclick="ddMusicRemove('${t.id}')" aria-label="Remove">✕</button>
+        <span class="ok">READY</span><button class="rm" onclick="ddMusicRemove('${t.id}')" aria-label="Remove">✕</button>
       </div>`).join('');
+    const count=tracks.length;
     return `<div class="dd-card glass mt-2 dd-music" id="dd-music-panel">
       <div class="dd-mh">${eq(live?'':'off')}<b>MUSIC</b><span class="dd-tag">${on?'ON':'OFF'}</span><button class="dd-toggle ${on?'on':''}" style="margin-left:auto" onclick="ddMusicToggle()" aria-label="Music"></button></div>
-      <div class="dd-now">${eq(live?'':'off')}<div class="t"><b>${on&&current?esc(current.title):'Nothing playing'}</b><small>${on&&current?esc(current.artist):(on?'TAP NEXT TO PLAY':'MUSIC OFF')}</small></div>${on?'<button class="add" onclick="ddMusicNext()">NEXT</button>':''}</div>
+      <div class="dd-now">${eq(live?'':'off')}<div class="t"><b>${on&&current?esc(current.title):'Nothing playing'}</b><small>${on&&current?esc(current.artist):(on?(count?'TAP NEXT TO PLAY':'ADD A SONG TO START'):'MUSIC OFF')}</small></div>${on&&count?'<button class="add" onclick="ddMusicNext()">NEXT</button>':''}</div>
       <div class="dd-volrow"><span class="dd-tag">VOLUME</span><input type="range" class="dd-vol" min="0" max="100" value="${Math.round(vol*100)}" oninput="ddMusicVolume(this.value)" aria-label="Music volume"></div>
-      <div class="dd-tag" style="margin-top:14px">MATCH SOUNDTRACK — RANDOM</div>
+      <div class="dd-tag" style="margin-top:14px">YOUR SOUNDTRACK — ${count?count+' SONG'+(count===1?'':'S')+' SAVED':'NO SONGS YET'}</div>
       ${slotRows}${libRows}
       <button class="dd-btn ghost wide mt-2" onclick="ddMusicPick(-1)">+ ADD SONGS FROM DEVICE</button>
-      <div class="dd-mnote">Add your own audio files once — they stay on this device and shuffle in with 5 built-in stadium mixes while you play. Commercial tracks can't be bundled with the game.</div>
+      <div class="dd-mnote">Add a song once and it stays saved on this phone — even after you close the app or clear it from recents. MP3 / M4A files work best. Your songs shuffle randomly while you play.</div>
     </div>`;
   }
   function sync(){
@@ -3819,18 +3753,24 @@ sbar=function(p){
     if(p)p.outerHTML=panel();
   }
 
-  /* ---------- autoplay unlock ---------- */
+  /* ---------- first gesture / lifecycle ---------- */
   function arm(){
-    if(!on)return;
-    const c=ensureCtx();
-    if(c&&c.state==='suspended')c.resume().catch(()=>{});
-    if(!current)playNext();
+    if(!on||current)return;
+    playNext();
   }
   document.addEventListener('pointerdown',arm,{once:true,passive:true});
   document.addEventListener('keydown',arm,{once:true});
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){stopNodes();if(document.querySelectorAll('.dd-eqbtn').length)sync();}
-    else if(on&&!current){playNext()}
+    if(!on)return;
+    if(document.hidden){try{if(audioEl)audioEl.pause()}catch(e){}}
+    else{
+      try{
+        if(audioEl){const p=audioEl.play();if(p&&p.catch)p.catch(()=>{})}
+        else if(current)playTrack(current);
+        else playNext();
+      }catch(e){}
+      sync();
+    }
   });
 
   window.ddMusicToggle=toggle;
@@ -3840,9 +3780,9 @@ sbar=function(p){
   window.ddMusicRemove=remove;
   window.ddMusicPanel=panel;
   window.ddMusicOn=()=>on;
+  window.ddMusicAddFiles=addFiles;
 
-  loadTracks().then(()=>{sync()});
-  if(on&&current===null&&document.readyState==='complete'){/* waits for first gesture */}
+  loadTracks().then(()=>sync());
 })();
 
 /* ===== material-style ripple ===== */
