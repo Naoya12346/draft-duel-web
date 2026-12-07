@@ -1,6 +1,6 @@
 {
-  "version": "9.5",
+  "version": "9.6",
   "apk": "https://github.com/Naoya12346/draft-duel-web/releases/latest/download/DraftDuel.apk",
   "page": "https://github.com/Naoya12346/draft-duel-web/releases/latest",
-  "notes": "Reveal Spin banner now shows your full card design instead of a cropped card."
+  "notes": "Pitch layout cleaned up (no more cut jerseys or cramped rows) and REVEAL SPIN feels smoother and more premium."
 }
