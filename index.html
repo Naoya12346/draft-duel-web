@@ -1467,11 +1467,12 @@ body.dd-live #ddlive{opacity:1}
 
 /* bigger showcase card inside mode strip */
 .rev-mini{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px}
-.rev-mini .rcx,.rev-mini .sk-card,.rev-mini .hx-card{width:64px;flex:none}
-.rev-mini .hx-card{height:95px!important;margin:0!important}
-.rev-mini .hx-card .hx-nm2{font-size:8px!important;line-height:1.05}
-.rev-mini .hx-card .hx-fm,.rev-mini .hx-card .hx-fg{display:none}
-.rev-mini .rcx{aspect-ratio:146/216;background-size:contain;background-repeat:no-repeat;background-position:center}
+.rev-mini-card{position:relative;width:64px;height:98px;flex:none;border-radius:8px;overflow:hidden;background:linear-gradient(145deg,#1e1b4b,#0f172a)}
+.rev-mini-card>.hx-card,.rev-mini-card>.sk-card{position:absolute!important;left:0!important;top:0!important;width:146px!important;margin:0!important;flex:none!important;transform:scale(.4384)!important;transform-origin:top left!important;animation:none!important}
+.rev-mini-card>.hx-card{height:194px!important}
+.rev-mini-card>.hx-card .hx-fm,.rev-mini-card>.hx-card .hx-fg{display:none}
+.rev-mini-card>.rcx{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;background-size:contain;background-repeat:no-repeat;background-position:center}
+.rev-mini-ph{width:64px;height:95px;border-radius:8px;background:linear-gradient(145deg,#1e1b4b,#0f172a);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex:none}
 
 /* v9.1 — FC-style club -> position -> player draft pick */
 .rev-team{display:flex;align-items:center;gap:10px;margin-top:7px;padding:6px 14px;border-radius:14px;background:rgba(15,23,42,.6);border:1px solid rgba(148,163,184,.25);opacity:0;transform:translateY(10px);transition:.35s;width:max-content;max-width:min(340px,88vw);overflow:hidden}
@@ -3968,7 +3969,7 @@ modeStrip=function(p){
     if(g&&g.mode==='REVEAL'){
       const x=g._lastRev,tw=g._lastTwist;
       return `<div class="dd-card glass rev-mini mt-2" style="border-color:#facc1555">
-        ${x?lotCard(x):`<div style="width:64px;aspect-ratio:146/216;border-radius:8px;background:linear-gradient(145deg,#1e1b4b,#0f172a);display:flex;align-items:center;justify-content:center;font-size:1.4rem">🎴</div>`}
+        ${x?`<div class="rev-mini-card">${lotCard(x)}</div>`:`<div class="rev-mini-ph">🎴</div>`}
         <div class="min-w-0 flex-1"><div class="dd-tag" style="color:#facc15">REVEAL SPIN</div>
           <div class="text-lg font-black italic truncate">${x?ev(x.n):'SPIN TO REVEAL'}</div>
           <div class="text-xs font-bold text-slate-400">${x?x.p+' • '+x.o+' OVR • '+ev(x.c):'Club → Position → Player'}</div>
@@ -4150,7 +4151,7 @@ modeStatsHTML=function(){
 };
 
 /* =====================================================================
-   DRAFT DUEL v9.4 — RIVALS REVEAL + ADMIN CARD DESIGNS
+   DRAFT DUEL v9.5 — RIVALS REVEAL + ADMIN CARD DESIGNS
    Every mode is local two-player. No AI.
    ===================================================================== */
 Object.assign(MODES,{
@@ -4784,7 +4785,7 @@ try{ddLiveSet(SET.live!==false)}catch(e){}
 /* ---------- settings: live background toggle ---------- */
 
 /* ---------- v9.1 in-app updater ---------- */
-const DD_APP_VER='9.4';
+const DD_APP_VER='9.5';
 function ddVerCmp(a,b){
   const pa=String(a).split('.').map(n=>parseInt(n,10)||0);
   const pb=String(b).split('.').map(n=>parseInt(n,10)||0);
