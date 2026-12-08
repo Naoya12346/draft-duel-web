@@ -1,6 +1,6 @@
 {
-  "version": "9.6",
+  "version": "9.7",
   "apk": "https://github.com/Naoya12346/draft-duel-web/releases/latest/download/DraftDuel.apk",
   "page": "https://github.com/Naoya12346/draft-duel-web/releases/latest",
-  "notes": "Pitch layout cleaned up (no more cut jerseys or cramped rows) and REVEAL SPIN feels smoother and more premium."
+  "notes": "WORLD CUP mode: pick any World Cup era (1930-2026), choose from 134 era squads, set your full XI with subs, and survive 3 knockouts to lift the trophy. New compact pitch, formation spin carousel, draw-only penalty shootouts."
 }

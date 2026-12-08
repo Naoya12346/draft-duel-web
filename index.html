@@ -5095,4 +5095,1992 @@ document.addEventListener('pointerdown',function(e){
   setTimeout(function(){try{s.remove()}catch(err){}},650);
 },{passive:true});
 
+</script><script>
+/* =====================================================================
+   DRAFT DUEL v11 — 12 NEW MECHANIC MODES
+   CHAIRMAN · SURVIVAL · TRADE DESK · BINGO QUESTS · QUIZ CLASH
+   DUTCH AUCTION · FLASH DRAFT · SCOUT NETWORK · PK SHOWDOWN
+   BUBBLE SQUAD · TIME MACHINE · MIRROR DRAFT
+   Local two player. No AI. No flat +X/-X OVR gimmicks.
+   ===================================================================== */
+(function(){
+'use strict';
+
+var V11MODES=['CHAIRMAN','SURVIVAL','TRADE','BINGO','QUIZ','DUTCH','FLASH','SCOUT','PKS','BUBBLE','TIMEM','MIRROR'];
+
+/* ---------- small helpers ---------- */
+var rnd=function(n){return Math.floor(Math.random()*n)};
+var pickOne=function(a){return a&&a.length?a[rnd(a.length)]:null};
+var shuf=function(a){var b=(a||[]).slice();for(var i=b.length-1;i>0;i--){var j=rnd(i+1);var t=b[i];b[i]=b[j];b[j]=t}return b};
+var clampN=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var PN=function(q){try{return ev((g.n&&g.n[q])||('Player '+(q+1)))}catch(e){return 'P'+(q+1)}};
+var decOf=function(y){var n=+y;if(!isFinite(n)||!n)return 0;return Math.floor(n/10)*10};
+var acad=function(pos){return {id:'acv11_'+pos+'_'+Math.random().toString(36).slice(2,8),n:'Academy '+pos,p:pos,o:55+rnd(11),c:'xx',y:'2024',acad:true}};
+var slotPos=function(p,i){try{return (SL(p)||[])[i]||''}catch(e){return ''}};
+var fits=function(p,x){try{return validSlots(p,x).length>0}catch(e){return false}};
+var DT=null,QZ=null,PKS_SKIP=false;
+
+function clubKey(x){
+  try{
+    var s=DB.find(function(q){return q.c===x.c&&String(q.y)===String(x.y)&&q.pl.some(function(z){return z.id===x.id})});
+    return s?(s.c+'|'+s.y+'|'+s.n):('x|'+x.y+'|'+x.c);
+  }catch(e){return 'x'}
+}
+
+/* ---------- css ---------- */
+(function(){
+  var st=document.createElement('style');
+  st.textContent=
+  '.v11ov{position:fixed;inset:0;z-index:72;background:rgba(2,6,23,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}'+
+  '.v11ov .v11ovc{width:100%;max-width:440px;background:linear-gradient(180deg,#13203f,#08101f);border:1px solid rgba(148,163,184,.28);border-radius:22px;padding:16px;box-shadow:0 30px 90px rgba(0,0,0,.7);max-height:92vh;overflow-y:auto}'+
+  '.v11-big{font-size:2.8rem;font-weight:900;font-style:italic;line-height:1;letter-spacing:-.02em}'+
+  '.v11-bar{height:10px;border-radius:999px;background:#1e293b;overflow:hidden;margin-top:10px}'+
+  '.v11-bar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#facc15,#ef4444)}'+
+  '.v11-pkdot{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-weight:900;font-size:12px;margin:2px;background:#1e293b;color:#94a3b8}'+
+  '.v11-pkdot.g{background:#16a34a;color:#fff}.v11-pkdot.m{background:#dc2626;color:#fff}'+
+  '.v11-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border-radius:14px;border:1px solid rgba(148,163,184,.2);background:rgba(15,23,42,.6);margin-bottom:6px}'+
+  '.v11-row.on{border-color:#ef4444;background:rgba(239,68,68,.14)}'+
+  '.v11-row .rv-t{flex:1;min-width:0}.v11-row b{display:block;font-size:1rem;line-height:1.1}.v11-row small{font-size:.72rem;color:#94a3b8;font-weight:700}';
+  document.head.appendChild(st);
+})();
+
+/* ---------- overlay helpers ---------- */
+function v11ov(html,tag){
+  v11close(tag);
+  var e=document.createElement('div');
+  e.className='v11ov';e.setAttribute('data-tag',tag||'');
+  e.innerHTML='<div class="v11ovc">'+html+'</div>';
+  document.body.appendChild(e);return e;
+}
+function v11close(tag){
+  try{
+    var q=tag?'.v11ov[data-tag="'+tag+'"]':'.v11ov';
+    var els=document.querySelectorAll(q);
+    for(var i=0;i<els.length;i++)els[i].parentNode.removeChild(els[i]);
+  }catch(e){}
+}
+
+/* ---------- mode registry ---------- */
+Object.assign(MODES,{
+ CHAIRMAN:{name:'CHAIRMAN',icon:'T',desc:'You pick the players — your rival decides which slot they play in. Pure mind games.',diff:'INSANE',tag:'V11'},
+ SURVIVAL:{name:'SURVIVAL',icon:'!',desc:'Every 3rd round the highest rated player on the pitch is eliminated. Stars are targets!',diff:'HARD',tag:'V11'},
+ TRADE:{name:'TRADE DESK',icon:'R',desc:'Live swap offers between both squads every round. Accept, reject or request your own.',diff:'HARD',tag:'V11'},
+ BINGO:{name:'BINGO QUESTS',icon:'K',desc:'4 objectives for each manager. Complete all 4 for a real match boost.',diff:'MEDIUM',tag:'V11'},
+ QUIZ:{name:'QUIZ CLASH',icon:'?',desc:'A football question every round. Correct answers earn free re-spins.',diff:'MEDIUM',tag:'V11'},
+ DUTCH:{name:'DUTCH AUCTION',icon:'$',desc:'Rounds 3, 6 and 9: the price crashes in real time. First tap buys the star.',diff:'INSANE',tag:'V11'},
+ FLASH:{name:'FLASH DRAFT',icon:'F',desc:'See the pack for 6 seconds — then the lights go out. Draft from memory.',diff:'HARD',tag:'V11'},
+ SCOUT:{name:'SCOUT NETWORK',icon:'O',desc:'3 spy tokens each: read the rival squad or get a report on hidden free stars.',diff:'MEDIUM',tag:'V11'},
+ PKS:{name:'PK SHOWDOWN',icon:'P',desc:'No 90 minutes — your match is a pure penalty shootout with sudden death.',diff:'FUN',tag:'V11'},
+ BUBBLE:{name:'BUBBLE SQUAD',icon:'U',desc:'Draft 14 players, then a brutal cut day: release 3, your final XI is born.',diff:'HARD',tag:'V11'},
+ TIMEM:{name:'TIME MACHINE',icon:'E',desc:'The decade changes every 2 rounds. Travel from the 60s to the 2010s.',diff:'MEDIUM',tag:'V11'},
+ MIRROR:{name:'MIRROR DRAFT',icon:'M',desc:'Every pick must copy the position of your rival last pick. Build a mirror squad.',diff:'HARD',tag:'V11'}
+});
+
+/* ---------- init ---------- */
+function initMode(){
+  g.v11=1;
+  if(g.mode==='SURVIVAL'){g.survLog=[];g._survDone=0}
+  if(g.mode==='TRADE'){g.trades=[];g.tradeOfferedFor=0;g.tradeReqRound=0;g.tradeOffer=null}
+  if(g.mode==='BINGO'){g.bingo=[bingoGen(),bingoGen()]}
+  if(g.mode==='QUIZ'){g.quizScore=[0,0];g.quizRound=0;QZ=null}
+  if(g.mode==='DUTCH'){g.dutchLog=[];g.dutchRound=0;DT=null}
+  if(g.mode==='FLASH'){g.flashOff=false}
+  if(g.mode==='SCOUT'){g.scout=[3,3]}
+  if(g.mode==='PKS'){g.pksBusy=false;g.pksSc=[0,0]}
+  if(g.mode==='BUBBLE'){g.bubble=[[],[]];g.cutShown=0;g.cutDone=0;g.cutQ=0;g.cutSel=[]}
+  if(g.mode==='TIMEM'){g.tSeq=shuf([1960,1970,1980,1990,2000,2010])}
+  if(g.mode==='MIRROR'){g.mirrorPos=null;g.mirrorN=0}
+  if(g.mode==='CHAIRMAN'){g.chairLog=[]}
+}
+
+/* ===================== BINGO QUESTS ===================== */
+function bingoGen(){
+  var pool=[
+    {k:'club2',label:'2 players from the same club and era'},
+    {k:'dec2',label:'2 players from the same decade'},
+    {k:'def3',label:'3 defenders in the XI'},
+    {k:'mid3',label:'3 midfielders in the XI'},
+    {k:'fwd3',label:'3 attackers in the XI'},
+    {k:'star88',label:'sign an 88+ OVR player'},
+    {k:'gkold',label:'a GK from before 1990'},
+    {k:'nat4',label:'4 players from one country'},
+    {k:'clubs5',label:'players from 5 different clubs'},
+    {k:'bench',label:'3 players rated 60-79'}
+  ];
+  var out=[],seen={};
+  shuf(pool).forEach(function(o){if(out.length>=4||seen[o.k])return;seen[o.k]=1;out.push({k:o.k,label:o.label,done:false})});
+  return out;
+}
+function bingoMax(p,fn){
+  var m={};
+  (g.L[p]||[]).forEach(function(x){
+    if(!x)return;
+    var k=fn(x);
+    if(k==null)return;
+    m[k]=(m[k]||0)+1;
+  });
+  var mx=0;
+  Object.keys(m).forEach(function(k){if(m[k]>mx)mx=m[k]});
+  return mx;
+}
+function bingoRefresh(){
+  if(!g||g.mode!=='BINGO'||!g.bingo)return;
+  [0,1].forEach(function(p){
+    var L=(g.L[p]||[]).filter(Boolean),q=g.bingo[p]||[];
+    q.forEach(function(o){
+      if(o.done)return;
+      var ok=false;
+      if(o.k==='club2')ok=bingoMax(p,clubKey)>=2;
+      else if(o.k==='dec2')ok=bingoMax(p,function(x){return decOf(x.y)})>=2;
+      else if(o.k==='def3')ok=L.filter(function(x){return ['CB','LB','RB','DF'].indexOf(x.p)>=0}).length>=3;
+      else if(o.k==='mid3')ok=L.filter(function(x){return ['DM','CM','AM','LM','RM','MF'].indexOf(x.p)>=0}).length>=3;
+      else if(o.k==='fwd3')ok=L.filter(function(x){return ['ST','LW','RW','FW'].indexOf(x.p)>=0}).length>=3;
+      else if(o.k==='star88')ok=L.some(function(x){return x.o>=88});
+      else if(o.k==='gkold')ok=L.some(function(x){return x.p==='GK'&&decOf(x.y)&&decOf(x.y)<1990});
+      else if(o.k==='nat4')ok=bingoMax(p,function(x){return x.c})>=4;
+      else if(o.k==='clubs5')ok=(function(){var m={};L.forEach(function(x){m[x.c]=1});return Object.keys(m).length>=5})();
+      else if(o.k==='bench')ok=L.filter(function(x){return x.o>=60&&x.o<=79}).length>=3;
+      if(ok){
+        o.done=true;
+        setTimeout(function(){try{toast('🎯 BINGO: '+o.label+' ✓');sfx('bid')}catch(e){}},350);
+      }
+    });
+  });
+}
+
+/* ===================== SURVIVAL ===================== */
+function survTop(){
+  var top=null;
+  [0,1].forEach(function(q){(g.L[q]||[]).forEach(function(x){if(x&&(!top||x.o>top.o))top=x})});
+  return top;
+}
+function survive(){
+  if(!g||g.mode!=='SURVIVAL')return;
+  var all=[];
+  [0,1].forEach(function(q){(g.L[q]||[]).forEach(function(x,i){if(x)all.push({q:q,i:i,x:x})})});
+  if(!all.length)return;
+  all.sort(function(a,b){return b.x.o-a.x.o});
+  var t=all[0];
+  g.L[t.q][t.i]=acad(slotPos(t.q,t.i));
+  g.survLog.push({r:g.r-1,n:t.x.n,o:t.x.o,q:t.q});
+  try{toast('💀 ELIMINATED: '+t.x.n+' ('+t.x.o+' OVR) — academy kid steps in!');sfx('bid')}catch(e){}
+  try{render()}catch(e){}
+}
+
+/* ===================== QUIZ CLASH ===================== */
+function quizGen(){
+  try{
+    var all=[];
+    DB.forEach(function(s){(s.pl||[]).forEach(function(x){all.push({x:x,s:s})})});
+    if(all.length<12)return null;
+    var t=rnd(3);
+    if(t===0){
+      var a=all[rnd(all.length)],b=all[rnd(all.length)],k=0;
+      while(k++<30&&(a.x.n===b.x.n||a.x.o===b.x.o))b=all[rnd(all.length)];
+      if(a.x.o===b.x.o)return null;
+      var hi=a.x.o>b.x.o?a:b;
+      return {q:'Who has the higher OVR?',opts:[ev(a.x.n)+' ('+a.x.p+')',ev(b.x.n)+' ('+b.x.p+')'],ans:hi===a?0:1};
+    }
+    if(t===1){
+      var ss=all[rnd(all.length)].s;
+      var px=ss.pl[rnd(ss.pl.length)];
+      var wrongs=shuf(DB.filter(function(q){return q.n!==ss.n})).slice(0,2).map(function(q){return q.n});
+      if(wrongs.length<2)return null;
+      var opts=shuf([ss.n].concat(wrongs));
+      return {q:'Which club did '+ev(px.n)+' play for in '+ev(ss.y)+'?',opts:opts.map(function(o){return ev(o)}),ans:opts.indexOf(ss.n)};
+    }
+    var x2=all[rnd(all.length)].x;
+    var ps=shuf(POSL.filter(function(z){return z!==x2.p})).slice(0,2);
+    var o2=shuf([x2.p].concat(ps));
+    if(o2.length<3)return null;
+    return {q:'Which position does '+ev(x2.n)+' play?',opts:o2,ans:o2.indexOf(x2.p)};
+  }catch(e){return null}
+}
+function quizShow(){
+  if(!g||g.mode!=='QUIZ'||QZ)return;
+  var q=quizGen();
+  if(!q)return;
+  QZ={q:q,step:0,ans:[null,null]};
+  quizRender();
+}
+function quizRender(){
+  if(!QZ||!g)return;
+  var q=QZ.q,step=QZ.step,reveal=step>=2,who=reveal?0:step;
+  var html='<div class="text-center">'+
+    '<div class="text-xs font-black tracking-widest" style="color:#38bdf8">🧠 QUIZ CLASH • ROUND '+g.r+'</div>'+
+    '<div class="text-xl font-black italic mt-2">'+q.q+'</div>'+
+    '<div class="text-xs font-black tracking-widest mt-3" style="color:'+K[who]+'">'+(reveal?'RESULT':PN(who).toUpperCase()+' — YOUR ANSWER')+'</div>'+
+    '<div class="mt-1">'+q.opts.map(function(o,i){
+      var cls=reveal?(i===q.ans?'primary':'ghost'):'ghost';
+      return '<button class="dd-btn '+cls+' wide mt-2" '+(reveal?'disabled':'')+' onclick="v11QuizPick('+i+')">'+o+'</button>';
+    }).join('')+'</div>'+
+    (reveal?'<div class="text-sm font-black mt-3" style="color:#4ade80">'+PN(0)+': '+(QZ.ans[0]===q.ans?'✓ +1 RE-SPIN':'✗ wrong')+'<br>'+PN(1)+': '+(QZ.ans[1]===q.ans?'✓ +1 RE-SPIN':'✗ wrong')+'</div>':'')+
+    '<div class="flex gap-2 mt-4">'+
+      '<button class="dd-btn ghost flex-1" onclick="v11QuizSkip()">SKIP</button>'+
+      (reveal?'<button class="dd-btn primary flex-1" onclick="v11QuizDone()">CONTINUE</button>':'')+
+    '</div></div>';
+  v11ov(html,'quiz');
+}
+window.v11QuizPick=function(i){
+  if(!g||g.mode!=='QUIZ'||!QZ||QZ.step>=2)return;
+  var who=QZ.step;
+  QZ.ans[who]=i;
+  if(i===QZ.q.ans){
+    try{
+      g.quizScore[who]=(g.quizScore[who]||0)+1;
+      g.rr[who]=Math.min(9,(g.rr[who]||0)+1);
+      toast('✅ '+PN(who)+': correct — +1 re-spin');
+      sfx('bid');
+    }catch(e){}
+  }
+  QZ.step++;
+  quizRender();
+};
+window.v11QuizSkip=function(){QZ=null;v11close('quiz');try{render()}catch(e){}};
+window.v11QuizDone=function(){QZ=null;v11close('quiz');try{render()}catch(e){}};
+
+/* ===================== DUTCH AUCTION ===================== */
+function dutchStart(){
+  if(!g||g.mode!=='DUTCH'||DT||g.cur||g.busy)return;
+  var all=[];
+  try{
+    DB.forEach(function(s){
+      (s.pl||[]).forEach(function(x){
+        if(taken(x))return;
+        if(fits(0,x)&&fits(1,x))all.push(x);
+      });
+    });
+  }catch(e){}
+  var c=all.filter(function(x){return x.o>=85});
+  if(!c.length)c=all.filter(function(x){return x.o>=80});
+  if(!c.length)c=all;
+  if(!c.length){g.dutchRound=g.r;return}
+  var x=pickOne(c);
+  g.busy=true;
+  g.dutchRound=g.r;
+  var price0=150,price1=5,dur=13500,t0=Date.now();
+  var ov=v11ov('<div class="text-center">'+
+    '<div class="text-xs font-black tracking-widest" style="color:#facc15">🔨 DUTCH AUCTION • ROUND '+g.r+'</div>'+
+    '<div class="text-2xl font-black italic mt-2">'+ev(x.n)+'</div>'+
+    '<div class="dd-tag mt-1">'+x.p+' • '+x.o+' OVR • '+ev(x.c)+' '+x.y+'</div>'+
+    '<div id="v11price" class="v11-big mt-3" style="color:#facc15">'+price0+'M</div>'+
+    '<div class="v11-bar"><i id="v11bar"></i></div>'+
+    '<div class="text-xs font-bold text-slate-400 mt-2">Price crashes to 5M. First tap buys the star. If nobody taps, both squads get a free agent.</div>'+
+    '<div class="flex gap-2 mt-3">'+
+      '<button class="dd-btn primary flex-1" onclick="v11Buy(0)">'+PN(0)+' BUY</button>'+
+      '<button class="dd-btn primary flex-1" onclick="v11Buy(1)">'+PN(1)+' BUY</button>'+
+    '</div></div>','dutch');
+  DT={x:x,price:price0,timer:null,sold:false};
+  DT.timer=setInterval(function(){
+    if(!DT)return;
+    if(!g||CURSCR!=='match'||!document.body.contains(ov)){
+      if(DT.timer)clearInterval(DT.timer);
+      DT=null;
+      v11close('dutch');
+      try{if(g)g.busy=false}catch(e){}
+      return;
+    }
+    var k=Math.min(1,(Date.now()-t0)/dur);
+    DT.price=Math.round(price0-(price0-price1)*k);
+    var pe=document.getElementById('v11price');
+    if(pe)pe.textContent=DT.price+'M';
+    var be=document.getElementById('v11bar');
+    if(be)be.style.width=((1-k)*100)+'%';
+    if(k>=1){
+      if(DT.timer)clearInterval(DT.timer);
+      DT.sold=true;
+      dutchEnd(null);
+    }
+  },100);
+}
+function putP(q,x){
+  try{
+    if(!g||!x)return false;
+    var vs=validSlots(q,x);
+    if(!vs.length)return false;
+    g.L[q][vs[0]]=x;
+    g.lock[q].add(vs[0]);
+    g.used.add(x.id);
+    if(g.un)g.un.add(nk(x));
+    g.picks.push({p:q,x:x});
+    return true;
+  }catch(e){return false}
+}
+window.v11Buy=function(q){
+  if(!DT||DT.sold)return;
+  DT.sold=true;
+  if(DT.timer)clearInterval(DT.timer);
+  dutchEnd(q);
+};
+function dutchEnd(q){
+  if(!DT)return;
+  var x=DT.x,price=DT.price;
+  if(DT.timer)clearInterval(DT.timer);
+  DT=null;
+  v11close('dutch');
+  if(!g)return;
+  g.busy=false;
+  var got=[false,false];
+  if(q!=null)got[q]=putP(q,x);
+  [0,1].forEach(function(pp){
+    if(got[pp])return;
+    var cand=[];
+    try{cand=v10free(pp).filter(function(z){return z.o>=78})}catch(e){}
+    if(!cand.length){try{cand=v10free(pp)}catch(e){}}
+    if(cand.length)got[pp]=putP(pp,pickOne(cand));
+  });
+  g.dutchLog.push({r:g.r,win:q,name:x.n,price:price});
+  try{
+    if(q==null)toast('🔨 Nobody bought — both squads get a free agent!');
+    else{toast('🔨 '+PN(q)+' wins '+x.n+' for '+price+'M!');confetti(K[q],50);sfx('sold')}
+  }catch(e){}
+  g.cur=null;g.sel=null;g.t=0;g.r++;
+  if(g.L[0].every(Boolean)&&g.L[1].every(Boolean)){g.r=11;try{render()}catch(e){};return endDraft()}
+  if(g.r>11){g.r=11;try{render()}catch(e){};return endDraft()}
+  try{render()}catch(e){}
+}
+
+/* ===================== TRADE DESK ===================== */
+function tradePairs(p,onlySlot){
+  var o=p^1,out=[];
+  (g.L[p]||[]).forEach(function(a,sa){
+    if(!a)return;
+    if(onlySlot!=null&&sa!==onlySlot)return;
+    (g.L[o]||[]).forEach(function(b,sb){
+      if(!b)return;
+      var pa=slotPos(p,sa),pb=slotPos(o,sb);
+      if((AC[pa]||[pa]).indexOf(b.p)<0)return;
+      if((AC[pb]||[pb]).indexOf(a.p)<0)return;
+      out.push({p:p,aSlot:sa,bSlot:sb,d:Math.abs(a.o-b.o)});
+    });
+  });
+  return out;
+}
+function tradeAuto(){
+  if(!g||g.mode!=='TRADE'||g.busy||g.cur||g.tradeOffer)return;
+  var pairs=tradePairs(0,null).concat(tradePairs(1,null));
+  if(!pairs.length)return;
+  var c=pairs.filter(function(x){return x.d<=14});
+  if(!c.length)c=pairs;
+  var off=Object.assign({},pickOne(c));
+  off.decider=(g.r%2);
+  tradeShow(off);
+}
+function tradeShow(off){
+  if(!g)return;
+  g.tradeOffer=off;
+  var p=off.p,o=p^1,a=g.L[p]&&g.L[p][off.aSlot],b=g.L[o]&&g.L[o][off.bSlot];
+  if(!a||!b){g.tradeOffer=null;return}
+  var html='<div class="text-center">'+
+    '<div class="text-xs font-black tracking-widest" style="color:#38bdf8">🔄 TRADE DESK • ROUND '+g.r+'</div>'+
+    '<div class="text-xl font-black italic mt-1">SWAP OFFER</div></div>'+
+    '<div class="dd-card glass p-3 mt-3"><div class="text-xs font-black tracking-widest" style="color:'+K[p]+'">'+PN(p)+' GIVES</div>'+
+      '<div class="text-lg font-black italic">'+ev(a.n)+'</div>'+
+      '<div class="dd-tag">'+a.p+' • '+a.o+' OVR • '+ev(a.c)+' '+a.y+'</div></div>'+
+    '<div class="text-center text-2xl font-black" style="color:#38bdf8">⇅</div>'+
+    '<div class="dd-card glass p-3"><div class="text-xs font-black tracking-widest" style="color:'+K[o]+'">'+PN(o)+' GIVES</div>'+
+      '<div class="text-lg font-black italic">'+ev(b.n)+'</div>'+
+      '<div class="dd-tag">'+b.p+' • '+b.o+' OVR • '+ev(b.c)+' '+b.y+'</div></div>'+
+    '<div class="text-xs font-black text-slate-400 text-center mt-3">'+PN(off.decider)+' DECIDES • ONE OFFER PER ROUND</div>'+
+    '<div class="flex gap-2 mt-3">'+
+      '<button class="dd-btn ghost flex-1" onclick="v11TradeNo()">REJECT</button>'+
+      '<button class="dd-btn primary flex-1" onclick="v11TradeYes()">ACCEPT</button>'+
+    '</div>';
+  v11ov(html,'trade');
+}
+window.v11TradeReq=function(){
+  if(!g||g.mode!=='TRADE'||g.busy||g.cur||g.tradeOffer)return;
+  if(g.tradeReqRound===g.r){toast('One trade request per round');return}
+  var p=g.t;
+  var rows=(g.L[p]||[]).map(function(x,i){
+    return x?'<button class="v11-row" onclick="v11TradePick('+i+')"><b style="width:34px">'+x.p+'</b><span class="rv-t"><b>'+ev(x.n)+'</b><small>'+x.p+' • '+x.o+' OVR • '+ev(x.c)+' '+x.y+'</small></span><b>'+x.o+'</b></button>':'';
+  }).join('');
+  v11ov('<div class="text-center"><div class="text-xs font-black tracking-widest" style="color:#38bdf8">🔄 TRADE DESK</div><div class="text-xl font-black italic mt-1">OFFER ONE OF YOUR PLAYERS</div></div>'+
+    '<div class="mt-2" style="max-height:58vh;overflow:auto">'+(rows||'<div class="dd-tag text-center">Your squad is empty</div>')+'</div>'+
+    '<button class="dd-btn ghost wide mt-2" onclick="v11close(\'trade2\')">CANCEL</button>','trade2');
+};
+window.v11TradePick=function(sa){
+  if(!g||g.mode!=='TRADE')return;
+  var p=g.t,a=g.L[p]&&g.L[p][sa];
+  if(!a)return;
+  var cand=tradePairs(p,sa);
+  if(!cand.length){toast('No compatible swap with the rival squad');return}
+  var c=cand.filter(function(x){return x.d<=14});
+  if(!c.length)c=cand;
+  var off=Object.assign({},pickOne(c));
+  off.decider=p^1;
+  g.tradeReqRound=g.r;
+  v11close('trade2');
+  tradeShow(off);
+};
+window.v11TradeNo=function(){
+  if(!g)return;
+  g.tradeOffer=null;
+  v11close('trade');
+  try{render()}catch(e){}
+};
+window.v11TradeYes=function(){
+  if(!g||!g.tradeOffer)return;
+  var off=g.tradeOffer,p=off.p,o=p^1;
+  var a=g.L[p]&&g.L[p][off.aSlot],b=g.L[o]&&g.L[o][off.bSlot];
+  g.tradeOffer=null;
+  if(a&&b){
+    g.L[p][off.aSlot]=b;
+    g.L[o][off.bSlot]=a;
+    g.trades.push({a:a.n,b:b.n,p:p});
+    try{toast('🔄 TRADE: '+a.n+' ↔ '+b.n);sfx('sold')}catch(e){}
+  }
+  v11close('trade');
+  try{render()}catch(e){}
+};
+
+/* ===================== SCOUT NETWORK ===================== */
+window.v11Spy=function(){
+  if(!g||g.mode!=='SCOUT'||g.busy)return;
+  var p=g.t,o=p^1;
+  if((g.scout[p]||0)<1){toast('No scout tokens left');return}
+  g.scout[p]--;
+  var rows=(g.L[o]||[]).map(function(x){
+    return x?'<div class="v11-row"><b style="width:34px">'+x.p+'</b><span class="rv-t"><b>'+ev(x.n)+'</b><small>'+x.p+' • '+x.o+' OVR • '+ev(x.c)+' '+x.y+'</small></span><b>'+x.o+'</b></div>':'';
+  }).join('');
+  v11ov('<div class="text-center"><div class="text-xs font-black tracking-widest" style="color:#38bdf8">🕵 SCOUT REPORT</div><div class="text-lg font-black italic mt-1">'+PN(o).toUpperCase()+' SQUAD</div></div>'+
+    '<div class="mt-2" style="max-height:58vh;overflow:auto">'+(rows||'<div class="dd-tag text-center">No players yet</div>')+'</div>'+
+    '<button class="dd-btn ghost wide mt-3" onclick="v11close(\'scout\')">CLOSE</button>','scout');
+  try{render()}catch(e){}
+};
+window.v11Stars=function(){
+  if(!g||g.mode!=='SCOUT'||g.busy)return;
+  var p=g.t;
+  if((g.scout[p]||0)<1){toast('No scout tokens left');return}
+  g.scout[p]--;
+  var all=[];
+  try{
+    DB.forEach(function(s){
+      (s.pl||[]).forEach(function(x){
+        if(taken(x)||x.o<85)return;
+        var a=fits(0,x),b=fits(1,x);
+        if(a||b)all.push({x:x,a:a,b:b});
+      });
+    });
+  }catch(e){}
+  var list=shuf(all).slice(0,3);
+  v11ov('<div class="text-center"><div class="text-xs font-black tracking-widest" style="color:#38bdf8">🕵 STAR REPORT</div><div class="text-lg font-black italic mt-1">3 AVAILABLE STARS</div></div>'+
+    '<div class="mt-2">'+(list.map(function(a){
+      return '<div class="v11-row"><b style="width:26px">⭐</b><span class="rv-t"><b>'+ev(a.x.n)+'</b><small>'+a.x.p+' • '+a.x.o+' OVR • '+ev(a.x.c)+' '+a.x.y+'</small></span><span class="dd-tag">'+(a.a&&a.b?'BOTH':a.a?'P1':'P2')+'</span></div>';
+    }).join('')||'<div class="dd-tag text-center">No stars left</div>')+'</div>'+
+    '<button class="dd-btn ghost wide mt-3" onclick="v11close(\'scout\')">CLOSE</button>','scout');
+  try{render()}catch(e){}
+};
+
+/* ===================== CHAIRMAN ===================== */
+function chairShow(x,vs){
+  if(!g)return;
+  var html='<div class="text-center">'+
+    '<div class="text-xs font-black tracking-widest" style="color:#f472b6">🪑 CHAIRMAN</div>'+
+    '<div class="text-lg font-black italic mt-1">'+PN(g.t^1).toUpperCase()+' PLACES HIM</div>'+
+    '<div class="dd-tag mt-1">'+ev(x.n)+' • '+x.p+' • '+x.o+' OVR</div></div>'+
+    '<div class="dd-tag text-center mt-3">CHOOSE THE SLOT ON '+PN(g.t).toUpperCase()+' PITCH</div>'+
+    '<div class="flex flex-col gap-2 mt-2">'+
+    vs.map(function(i){return '<button class="dd-btn ghost wide" onclick="v11ChairPlace('+i+')">'+slotPos(g.t,i)+' • SLOT '+(i+1)+'</button>'}).join('')+
+    '</div>';
+  v11ov(html,'chair');
+}
+window.v11ChairPlace=function(i){
+  if(!g||g.mode!=='CHAIRMAN')return;
+  var x=g.cur?g.cur.pl.find(function(y){return y.id===g.sel}):null;
+  v11close('chair');
+  if(!x)return;
+  try{toast('🪑 '+PN(g.t^1)+' placed '+x.n)}catch(e){}
+  try{g.chairLog.push({n:x.n,slot:i,by:g.t^1})}catch(e){}
+  placeAt(g.t,i,x);
+};
+
+/* ===================== FLASH DRAFT ===================== */
+function flashRow(x,i){
+  var dis=!validSlots(g.t,x).length,tk=taken(x);
+  return '<button class="pl-row'+(dis?' dis':'')+'" '+(dis?'disabled aria-disabled="true" tabindex="-1"':'')+' style="--pc:'+posColor(x.p)+';animation-delay:'+Math.min(i*25,250)+'ms" onclick="pick('+i+')">'+
+    '<span class="pinfo"><span class="pnm">???</span><span class="pmeta"><span class="ppos" style="color:'+posColor(x.p)+'">'+x.p+'</span><span class="dd-tag">'+ev(x.c)+'</span><span class="dd-tag">'+x.y+'</span></span></span>'+
+    '<span class="povr">?</span>'+
+    '<span class="text-slate-500">'+(dis?(tk?'<span class="dd-badge">PICKED</span>':'<span class="dd-badge">FILLED</span>'):ic('C',18))+'</span></button>';
+}
+
+/* ===================== MIRROR DRAFT ===================== */
+function mirrorRow(x,i){
+  var dis=!validSlots(g.t,x).length,tk=taken(x);
+  var wrong=!!(g.mirrorPos&&x.p!==g.mirrorPos);
+  return '<button class="pl-row'+(dis?' dis':'')+'" '+(dis?'disabled aria-disabled="true" tabindex="-1"':'')+' style="--pc:'+posColor(x.p)+';animation-delay:'+Math.min(i*25,250)+'ms" onclick="pick('+i+')">'+
+    '<span class="pinfo"><span class="pnm">'+ev(x.n)+'</span><span class="pmeta"><span class="ppos" style="color:'+posColor(x.p)+'">'+x.p+'</span><span class="dd-tag">'+ev(x.c)+'</span><span class="dd-tag">'+x.y+'</span></span></span>'+
+    '<span class="povr'+(x.o>=88?' hi':'')+'">'+x.o+'</span>'+
+    '<span class="text-slate-500">'+(dis?'<span class="dd-badge">'+(tk?'PICKED':(wrong?'MIRROR':'FILLED'))+'</span>':ic('C',18))+'</span></button>';
+}
+
+/* ===================== BUBBLE SQUAD ===================== */
+function bubblePick(p,x){
+  if(!g||g.mode!=='BUBBLE'||!x)return;
+  if((g.bubble[p]||[]).length>=3)return;
+  if(taken(x))return;
+  g.bubble[p].push(x);
+  try{
+    g.used.add(x.id);
+    if(g.un)g.un.add(nk(x));
+    g.picks.push({p:p,x:x});
+  }catch(e){}
+  g.cur=null;g.sel=null;g.sh=1;
+  try{toast('📦 '+x.n+' joins the bubble ('+g.bubble[p].length+'/3)');sfx('sold')}catch(e){}
+  var other=p^1;
+  if((g.bubble[0]||[]).length>=3&&(g.bubble[1]||[]).length>=3){
+    g.t=0;g.r=11;
+    return endDraft();
+  }
+  g.t=((g.bubble[other]||[]).length<3)?other:p;
+  try{render()}catch(e){}
+}
+function cutAll(q){
+  var a=[];
+  (g.L[q]||[]).forEach(function(x,i){if(x)a.push({x:x,slot:i})});
+  (g.bubble[q]||[]).forEach(function(x){a.push({x:x,slot:-1})});
+  return a;
+}
+function cutStart(){
+  if(!g)return;
+  g.cutQ=0;
+  g.cutSel=[];
+  cutScreen();
+}
+function cutScreen(){
+  if(!g)return;
+  navPush('result');
+  var q=g.cutQ,all=cutAll(q);
+  app('<div class="dd-screen no-dock">'+
+    '<div class="text-center"><div class="dd-title text-3xl">✂️ CUT DAY</div>'+
+    '<div class="dd-sub mt-1">'+PN(q)+' — release exactly 3 players</div></div>'+
+    '<div class="dd-card glass p-3 mt-3 text-center"><b class="text-2xl" style="color:#ef4444">'+g.cutSel.length+'/3</b> <span class="dd-tag">SELECTED</span></div>'+
+    '<div class="mt-3">'+all.map(function(a,i){
+      var on=g.cutSel.indexOf(i)>=0;
+      return '<button class="v11-row'+(on?' on':'')+'" onclick="v11CutToggle('+i+')"><b style="width:26px">'+(on?'✖':'•')+'</b><span class="rv-t"><b>'+ev(a.x.n)+'</b><small>'+a.x.p+' • '+a.x.o+' OVR • '+a.x.y+'</small></span><span class="dd-tag">'+(a.slot>=0?'XI':'BUBBLE')+'</span></button>';
+    }).join('')+'</div>'+
+    '<button class="dd-btn primary wide mt-4" '+(g.cutSel.length===3?'':'disabled')+' onclick="v11CutConfirm()">CONFIRM CUTS</button></div>');
+}
+window.v11CutToggle=function(i){
+  if(!g)return;
+  var k=g.cutSel.indexOf(i);
+  if(k>=0)g.cutSel.splice(k,1);
+  else{
+    if(g.cutSel.length>=3)return;
+    g.cutSel.push(i);
+  }
+  cutScreen();
+};
+function assignXI(q,list){
+  var pos=SL(q),L=new Array(11).fill(null),left=list.slice();
+  pos.forEach(function(pp,i){
+    var k=left.findIndex(function(x){return (AC[pp]||[pp]).indexOf(x.p)>=0});
+    if(k>=0)L[i]=left.splice(k,1)[0];
+  });
+  for(var i=0;i<11;i++){if(!L[i]&&left.length)L[i]=left.shift()}
+  g.L[q]=L;
+  g.lock[q]=new Set();
+}
+window.v11CutConfirm=function(){
+  if(!g||g.cutSel.length!==3)return;
+  var q=g.cutQ,all=cutAll(q),kept=[];
+  all.forEach(function(a,i){if(g.cutSel.indexOf(i)<0)kept.push(a.x)});
+  assignXI(q,kept);
+  g.bubble[q]=[];
+  if(q===0){
+    g.cutQ=1;
+    g.cutSel=[];
+    cutScreen();
+    return;
+  }
+  g.cutDone=1;
+  try{confetti(K[0],40)}catch(e){}
+  _v11End();
+};
+
+/* ===================== PK SHOWDOWN ===================== */
+function pks(){
+  if(!g||g.mode!=='PKS'||g.pksBusy)return;
+  var myG=g;
+  g.pksBusy=true;
+  PKS_SKIP=false;
+  navPush('match');
+  var order=[0,1].map(function(q){
+    return (g.L[q]||[]).filter(function(x){return x&&x.p!=='GK'}).slice().sort(function(a,b){return b.o-a.o}).slice(0,5);
+  });
+  var gkf=function(q){
+    var L=g.L[q]||[];
+    for(var i=0;i<L.length;i++){if(L[i]&&L[i].p==='GK')return L[i]}
+    return {n:'Academy GK',o:55};
+  };
+  var dots=function(q){
+    var s='';
+    for(var i=0;i<5;i++)s+='<span class="v11-pkdot" id="pk'+q+'_'+i+'">·</span>';
+    return s;
+  };
+  app('<div class="dd-screen no-dock text-center">'+
+    '<div class="dd-title text-3xl">🎯 PK SHOWDOWN</div>'+
+    '<div class="dd-sub mt-1">5 penalties each • sudden death if level</div>'+
+    '<div class="flex items-start justify-center gap-2 mt-4">'+
+      '<div class="flex-1"><div class="text-lg font-black" style="color:'+K[0]+'">'+PN(0)+'</div><div id="pks0" class="text-5xl font-black" style="color:'+K[0]+'">0</div><div>'+dots(0)+'</div></div>'+
+      '<div class="text-xl font-black text-slate-500 mt-6">VS</div>'+
+      '<div class="flex-1"><div class="text-lg font-black" style="color:'+K[1]+'">'+PN(1)+'</div><div id="pks1" class="text-5xl font-black" style="color:'+K[1]+'">0</div><div>'+dots(1)+'</div></div>'+
+    '</div>'+
+    '<div id="pklog" class="dd-card glass p-3 mt-4 text-left text-sm font-bold" style="min-height:140px;max-height:38vh;overflow:auto"></div>'+
+    '<button class="dd-btn ghost wide mt-4" id="pkskip" onclick="v11PkSkip()">SKIP ➟</button>'+
+  '</div>');
+  var kicks=[];
+  function kick(q,i){
+    var arr=order[q]||[];
+    var t=arr.length?arr[i%arr.length]:{n:'Academy Kid',o:55};
+    var kp=gkf(q^1);
+    var pr=clampN(.45,.95,.78+(t.o-kp.o)/150);
+    return {q:q,t:t,kp:kp,made:Math.random()<pr};
+  }
+  function score(){
+    var a=0,b=0;
+    kicks.forEach(function(k){if(k.made){if(k.q===0)a++;else b++}});
+    return [a,b];
+  }
+  for(var r=0;r<5;r++){kicks.push(kick(0,r),kick(1,r))}
+  var guard=0;
+  while(score()[0]===score()[1]&&guard<8){
+    kicks.push(kick(0,5+guard),kick(1,5+guard));
+    guard++;
+  }
+  if(score()[0]===score()[1]){
+    var f0=kick(0,20),f1=kick(1,20);
+    f0.made=true;
+    f0.t=f0.t||{n:'Captain',o:80};
+    f1.made=false;
+    f1.kp={n:'Hero GK',o:90};
+    kicks.push(f0,f1);
+  }
+  var t=0,di=[0,0];
+  function paint(q,i,made){
+    var e=document.getElementById('pk'+q+'_'+i);
+    if(!e)return;
+    e.className='v11-pkdot '+(made?'g':'m');
+    e.textContent=made?'⚽':'✗';
+  }
+  function upd(){
+    var s=score(),a=document.getElementById('pks0'),b=document.getElementById('pks1');
+    if(a)a.textContent=s[0];
+    if(b)b.textContent=s[1];
+  }
+  function finish(){
+    if(g!==myG)return;
+    var s=score();
+    var w=s[0]>s[1]?0:1;
+    g.pksSc=s;
+    g.pksBusy=false;
+    try{
+      var st0=ld('dd_stats','{}');
+      st0.m=(+st0.m||0)+1;
+      st0.matches=(st0.matches||0)+1;
+      st0.wins=(st0.wins||0)+1;
+      localStorage.setItem('dd_stats',JSON.stringify(st0));
+      var h=ld('dd_h2h','{"p1":0,"p2":0,"d":0}');
+      if(w===0)h.p1++;else h.p2++;
+      localStorage.setItem('dd_h2h',JSON.stringify(h));
+      var hist=ld('dd_hist','[]');
+      hist.unshift({d:Date.now(),n:g.n,sc:s,w:w,mode:'PKS'});
+      localStorage.setItem('dd_hist',JSON.stringify(hist.slice(0,30)));
+      var pr=profLoad();
+      pr.coins=(pr.coins||0)+10;
+      profSave(pr);
+      achCheck({win:true});
+    }catch(e){}
+    navPush('result');
+    app('<div class="dd-screen no-dock text-center">'+
+      '<div class="dd-title text-4xl">PK SHOWDOWN</div>'+
+      '<div class="text-6xl mt-4">'+(w===0?'🔴':'🔵')+'</div>'+
+      '<div class="text-5xl font-black italic mt-2"><span style="color:'+K[0]+'">'+s[0]+'</span><span class="text-slate-500"> — </span><span style="color:'+K[1]+'">'+s[1]+'</span></div>'+
+      '<div class="dd-title text-2xl mt-3" style="color:#facc15">'+PN(w).toUpperCase()+' WINS ON PENALTIES</div>'+
+      '<div class="flex gap-2 mt-6"><button class="dd-btn primary flex-1" onclick="home()">HOME</button><button class="dd-btn ghost flex-1" onclick="replayCampaign()">REMATCH</button></div></div>');
+    try{confetti(K[w],90)}catch(e){}
+    if(g===myG){g.pksSc=s;g.pksBusy=false}
+  }
+  function step(){
+    if(g!==myG)return;
+    if(!g||g.mode!=='PKS'||CURSCR!=='match'||!document.getElementById('pklog')){
+      try{g.pksBusy=false}catch(e){}
+      return;
+    }
+    if(t>=kicks.length){finish();return}
+    var k=kicks[t++];
+    var lg=document.getElementById('pklog');
+    if(lg){
+      var line=k.made
+        ? '⚽ <b>'+ev(k.t.n)+'</b> scores — GK '+ev(k.kp.n)+' ('+k.t.o+' vs '+k.kp.o+')'
+        : '🧤 <b>'+ev(k.kp.n)+'</b> saves '+ev(k.t.n)+'!';
+      lg.insertAdjacentHTML('afterbegin','<div style="color:'+(k.made?'#4ade80':'#f87171')+'">'+line+'</div>');
+    }
+    paint(k.q,di[k.q]++,k.made);
+    upd();
+    try{sfx(k.made?'sold':'bid')}catch(e){}
+    if(PKS_SKIP){
+      PKS_SKIP=false;
+      while(t<kicks.length){
+        var z=kicks[t++];
+        paint(z.q,di[z.q]++,z.made);
+        if(lg&&z.made)lg.insertAdjacentHTML('afterbegin','<div style="color:#4ade80">⚽ <b>'+ev(z.t.n)+'</b> scores</div>');
+      }
+      upd();
+      finish();
+      return;
+    }
+    setTimeout(step,650);
+  }
+  window.v11PkSkip=function(){PKS_SKIP=true};
+  setTimeout(step,500);
+}
+
+/* ===================== TIME MACHINE ===================== */
+function eraNow(r){
+  if(!g||!g.tSeq)return 2010;
+  var i=Math.min(5,Math.floor((Math.max(1,r)-1)/2));
+  return g.tSeq[i];
+}
+
+/* ===================== render hook ===================== */
+var _v11Render=render;
+render=function(){
+  var r=_v11Render.apply(this,arguments);
+  try{draftHooks()}catch(e){console.error('V11 render',e)}
+  return r;
+};
+function draftHooks(){
+  if(!g)return;
+  if(V11MODES.indexOf(g.mode)<0)return;
+  if(CURSCR!=='match')return;
+
+  if(g.mode==='FLASH'&&g.cur&&!g.cur._flashArmed){
+    g.cur._flashArmed=1;
+    g.flashOff=false;
+    var cur=g.cur;
+    clearTimeout(g.flashT);
+    g.flashT=setTimeout(function(){
+      if(g&&g.mode==='FLASH'&&g.cur===cur&&CURSCR==='match'){
+        g.flashOff=true;
+        try{render()}catch(e){}
+      }
+    },6000);
+  }
+  if(g.mode==='QUIZ'&&!g.cur&&!g.busy&&g.quizRound!==g.r&&!QZ){
+    g.quizRound=g.r;
+    setTimeout(function(){
+      if(g&&g.mode==='QUIZ'&&CURSCR==='match'&&!QZ&&!g.cur)quizShow();
+    },350);
+  }
+  if(g.mode==='DUTCH'&&!g.cur&&!g.busy&&[3,6,9].indexOf(g.r)>=0&&g.dutchRound!==g.r&&!DT){
+    g.dutchRound=g.r;
+    setTimeout(function(){
+      if(g&&g.mode==='DUTCH'&&CURSCR==='match'&&!DT&&!g.busy&&!g.cur)dutchStart();
+    },380);
+  }
+  if(g.mode==='TRADE'&&!g.cur&&!g.busy&&g.r>=2&&g.r<=10&&g.tradeOfferedFor!==g.r&&!g.tradeOffer){
+    g.tradeOfferedFor=g.r;
+    setTimeout(function(){
+      if(g&&g.mode==='TRADE'&&CURSCR==='match'&&!g.tradeOffer&&!g.cur&&!g.busy)tradeAuto();
+    },600);
+  }
+}
+
+/* ===================== mode strip ===================== */
+var _v11Strip=modeStrip;
+modeStrip=function(p){
+  try{
+    if(g&&V11MODES.indexOf(g.mode)>=0){
+      var box=function(title,sub,col,extra){
+        return '<div class="dd-card glass p-2 mt-2" style="border-color:'+(col||'#a78bfa')+'55">'+
+          '<div class="text-center text-xs font-black tracking-widest" style="color:'+(col||'#c4b5fd')+'">'+title+'</div>'+
+          (sub?'<div class="text-center text-xs font-bold text-slate-300 mt-1">'+sub+'</div>':'')+(extra||'')+'</div>';
+      };
+      var m=g.mode;
+      if(m==='CHAIRMAN')return box('🪑 CHAIRMAN','You pick — your rival places him','#f472b6');
+      if(m==='SURVIVAL'){
+        var nxt=Math.min(9,Math.ceil((g.r||1)/3)*3);
+        var tp=survTop();
+        return box('💀 SURVIVAL',(nxt>=g.r?'Next elimination after round '+nxt:'Next elimination later')+(tp?' • target: '+ev(tp.n)+' ('+tp.o+')':''),'#ef4444');
+      }
+      if(m==='TRADE'){
+        var n=(g.trades||[]).length,last=n?g.trades[n-1]:null;
+        return box('🔄 TRADE DESK',n+' trade'+(n===1?'':'s')+(last?' • '+ev(last.a)+' ↔ '+ev(last.b):' • 1 offer per round'),'#38bdf8',
+          (g.cur||g.busy)?'':'<div class="text-center mt-1"><button class="dd-btn ghost pill" onclick="v11TradeReq()">REQUEST TRADE</button></div>');
+      }
+      if(m==='BINGO'){
+        var q=g.bingo&&g.bingo[p]?g.bingo[p]:[];
+        var done=q.filter(function(o){return o.done}).length;
+        return box('🎯 BINGO '+done+'/4',q.map(function(o){return (o.done?'✅ ':'• ')+o.label}).join('<br>'),'#facc15');
+      }
+      if(m==='QUIZ'){
+        var s=g.quizScore||[0,0];
+        return box('🧠 QUIZ CLASH',PN(0)+' '+s[0]+' • '+PN(1)+' '+s[1]+' — correct = +1 re-spin','#38bdf8');
+      }
+      if(m==='DUTCH'){
+        var nx=[3,6,9].filter(function(x){return x>=g.r})[0];
+        return box('🔨 DUTCH AUCTION',nx?'Next auction after round '+nx:'All auctions done','#facc15');
+      }
+      if(m==='FLASH')return box('⚡ FLASH DRAFT',g.flashOff?'LIGHTS OUT — pick from memory!':'Pack visible 6s — memorise!','#22d3ee');
+      if(m==='SCOUT'){
+        return box('🕵 SCOUT NETWORK','Tokens: '+PN(0)+' '+(g.scout?g.scout[0]:0)+' • '+PN(1)+' '+(g.scout?g.scout[1]:0),'#38bdf8',
+          '<div class="flex gap-1 mt-1"><button class="dd-btn ghost pill flex-1" onclick="v11Spy()">SPY SQUAD</button><button class="dd-btn ghost pill flex-1" onclick="v11Stars()">STARS</button></div>');
+      }
+      if(m==='PKS')return box('🎯 PK SHOWDOWN','Full time = pure penalty shootout','#facc15');
+      if(m==='BUBBLE'){
+        return box('✂️ BUBBLE SQUAD','XI '+g.L[p].filter(Boolean).length+'/11 • Bubble '+((g.bubble&&g.bubble[p])?g.bubble[p].length:0)+'/3','#a78bfa');
+      }
+      if(m==='TIMEM'){
+        var e1=eraNow(g.r),e2=eraNow(g.r+2);
+        return box('🕰 TIME MACHINE','Now: '+e1+'s • Next: '+e2+'s','#38bdf8');
+      }
+      if(m==='MIRROR')return box('🪞 MIRROR DRAFT',g.mirrorPos?('You must pick a '+g.mirrorPos+' — copy the rival!'):'First pick is free — then mirror','#f472b6');
+    }
+  }catch(e){console.error('V11 strip',e)}
+  return _v11Strip.apply(this,arguments);
+};
+
+/* ===================== result stats ===================== */
+var _v11Stats=modeStatsHTML;
+modeStatsHTML=function(){
+  try{
+    if(g&&V11MODES.indexOf(g.mode)>=0){
+      var card=function(t,v,s){
+        return '<div class="dd-card glass p-3 mt-4 text-center"><div class="dd-tag">'+t+'</div><div class="text-2xl font-black" style="color:#facc15">'+v+'</div>'+(s?'<div class="text-xs font-bold text-slate-400 mt-1">'+s+'</div>':'')+'</div>';
+      };
+      if(g.mode==='SURVIVAL')return card('💀 SURVIVAL — ELIMINATED',(g.survLog||[]).length+' STARS',(g.survLog||[]).map(function(e){return ev(e.n)+' ('+e.o+')'}).join(' • ')||'Nobody was eliminated');
+      if(g.mode==='TRADE')return card('🔄 TRADE DESK',(g.trades||[]).length+' TRADES',(g.trades||[]).map(function(t){return ev(t.a)+' ↔ '+ev(t.b)}).join(' • ')||'No trades made');
+      if(g.mode==='BINGO'){
+        var c=[0,1].map(function(q){return (g.bingo[q]||[]).filter(function(o){return o.done}).length});
+        return card('🎯 BINGO QUESTS',c[0]+' vs '+c[1]+' / 4','All 4 done = +8 ATK, +4 DEF in the match');
+      }
+      if(g.mode==='QUIZ')return card('🧠 QUIZ CLASH',(g.quizScore||[0,0]).join(' - '),'Correct answers');
+      if(g.mode==='DUTCH')return card('🔨 DUTCH AUCTION',(g.dutchLog||[]).length+' AUCTIONS',(g.dutchLog||[]).map(function(a){return 'R'+a.r+': '+(a.win==null?'nobody':PN(a.win))+' — '+ev(a.name)+' '+(a.price||0)+'M'}).join(' • ')||'No auctions ran');
+      if(g.mode==='FLASH')return card('⚡ FLASH DRAFT','MEMORY TEST','The pack was only visible for 6 seconds');
+      if(g.mode==='SCOUT')return card('🕵 SCOUT NETWORK',(g.scout||[3,3]).join(' - '),'Unused scout tokens');
+      if(g.mode==='BUBBLE')return card('✂️ BUBBLE SQUAD','14 → 11','Cut day complete');
+      if(g.mode==='TIMEM')return card('🕰 TIME MACHINE',(g.tSeq||[]).map(function(d){return d+'s'}).join(' → '),'Era timeline');
+      if(g.mode==='MIRROR')return card('🪞 MIRROR DRAFT',(g.mirrorN||0)+' MIRRORED PICKS','Every pick copied the rival position');
+      if(g.mode==='CHAIRMAN')return card('🪑 CHAIRMAN',(g.chairLog||[]).length+' RIVAL PLACEMENTS','Your rival chose your slots');
+      if(g.mode==='PKS')return card('🎯 PK SHOWDOWN',(g.pksSc||[0,0]).join(' - '),'Penalty shootout score');
+    }
+  }catch(e){console.error('V11 stats',e)}
+  return _v11Stats.apply(this,arguments);
+};
+
+/* ===================== packs ===================== */
+var _v11Pack=makePack;
+makePack=function(p,s){
+  var pk=_v11Pack.apply(this,arguments);
+  try{
+    if(!g||!pk)return pk;
+    if(g.mode==='MIRROR'&&g.mirrorPos){
+      var mp=g.mirrorPos;
+      var list=(pk.pl||[]).slice();
+      var have=list.filter(function(x){return x.p===mp}).length;
+      if(have<2){
+        var extra=[];
+        try{extra=shuf(v10free(p).filter(function(x){return x.p===mp})).slice(0,4-have)}catch(e){}
+        if(extra.length)list=list.concat(extra.map(function(x){return Object.assign({},x)}));
+      }
+      pk={n:pk.n,c:pk.c,y:pk.y,pl:list};
+    }
+    if(g.mode==='TIMEM'){
+      var d=eraNow(g.r);
+      var lst=(pk.pl||[]).filter(function(x){return decOf(x.y)===d});
+      if(lst.length<5){
+        var ex=[];
+        try{
+          ex=shuf(v10free(p).filter(function(x){
+            if(decOf(x.y)!==d)return false;
+            return !lst.some(function(z){return z.id===x.id});
+          })).slice(0,8-lst.length);
+        }catch(e){}
+        lst=lst.concat(ex.map(function(x){return Object.assign({},x)}));
+      }
+      if(!lst.length)lst=(pk.pl||[]).slice();
+      pk={n:pk.n,c:pk.c,y:pk.y,pl:lst};
+    }
+  }catch(e){console.error('V11 pack',e)}
+  return pk;
+};
+
+/* ===================== team pool ===================== */
+var _v11Elig=eligibleTeams;
+eligibleTeams=function(p){
+  try{
+    if(g&&g.mode==='TIMEM'){
+      var base=_v11Elig.apply(this,arguments)||[];
+      var d=eraNow(g.r);
+      var f=base.filter(function(s){return decOf(s.y)===d});
+      if(f.length>=2)return f;
+      var sorted=base.slice().sort(function(a,b){
+        return Math.abs(decOf(a.y)-d)-Math.abs(decOf(b.y)-d);
+      });
+      return sorted.length?sorted:base;
+    }
+  }catch(e){console.error('V11 elig',e)}
+  return _v11Elig.apply(this,arguments);
+};
+
+/* ===================== slots ===================== */
+var _v11Valid=validSlots;
+validSlots=function(p,x){
+  try{
+    if(g&&x&&p===g.t){
+      if(g.mode==='MIRROR'&&g.mirrorPos&&x.p!==g.mirrorPos&&g.cur&&g.cur.pl){
+        var own=_v11Valid.apply(this,arguments);
+        if(own.length){
+          var alt=g.cur.pl.some(function(z){
+            return z.p===g.mirrorPos&&_v11Valid.call(null,p,z).length>0;
+          });
+          if(alt)return [];
+        }
+      }
+      if(g.mode==='BUBBLE'&&g.L&&g.L[p]&&g.L[p].every(Boolean)){
+        if(taken(x))return [];
+        return [0];
+      }
+    }
+  }catch(e){console.error('V11 valid',e)}
+  return _v11Valid.apply(this,arguments);
+};
+
+/* ===================== place hook ===================== */
+var _v11Place=placeAt;
+placeAt=function(p,slot,x){
+  var r=_v11Place.apply(this,arguments);
+  try{
+    var ok=!!(g&&g.L&&g.L[p]&&g.L[p][slot]===x);
+    if(ok){
+      if(g.mode==='MIRROR'&&x){g.mirrorPos=x.p;g.mirrorN=(g.mirrorN||0)+1}
+      if(g.mode==='BINGO')bingoRefresh();
+    }
+  }catch(e){console.error('V11 place',e)}
+  return r;
+};
+
+/* ===================== select hook ===================== */
+var _v11Sel=selectIdx;
+selectIdx=function(i){
+  try{
+    if(g&&g.mode==='BUBBLE'&&g.L[g.t].every(Boolean)){
+      var bx=(g.row&&g.row[i])||(g.cur&&g.cur.pl[i]);
+      if(bx){bubblePick(g.t,bx);return}
+    }
+  }catch(e){console.error('V11 sel',e)}
+  var r=_v11Sel.apply(this,arguments);
+  try{
+    if(g&&g.mode==='CHAIRMAN'&&g.sel&&g.cur){
+      var x=g.cur.pl.find(function(y){return y.id===g.sel});
+      if(x){
+        var vs=validSlots(g.t,x);
+        if(vs.length===1)placeAt(g.t,vs[0],x);
+        else if(vs.length>1)chairShow(x,vs);
+      }
+    }
+  }catch(e){console.error('V11 sel2',e)}
+  return r;
+};
+
+/* ===================== advance hook ===================== */
+var _v11Adv=advance;
+advance=function(){
+  var prevT=g&&g.t,prevR=g&&g.r;
+  try{
+    if(g&&g.mode==='BUBBLE'&&g.L[0].every(Boolean)&&g.L[1].every(Boolean)){
+      if((g.bubble[0]||[]).length>=3&&(g.bubble[1]||[]).length>=3){
+        g.t=0;g.r=11;
+        return endDraft();
+      }
+      g.t=((g.bubble[0]||[]).length<3)?0:1;
+      return render();
+    }
+  }catch(e){console.error('V11 adv',e)}
+  var r=_v11Adv.apply(this,arguments);
+  try{
+    if(g&&g.mode==='SURVIVAL'&&prevT===1&&prevR%3===0&&prevR<11&&CURSCR==='match'){
+      var open=(g.L[0].some(function(x){return !x})||g.L[1].some(function(x){return !x}));
+      if(open&&g._survDone!==prevR){
+        g._survDone=prevR;
+        setTimeout(survive,450);
+      }
+    }
+  }catch(e){console.error('V11 surv',e)}
+  return r;
+};
+
+/* ===================== end draft hook ===================== */
+var _v11End=endDraft;
+endDraft=function(){
+  try{
+    if(g&&g.mode==='BUBBLE'&&!g.cutDone){
+      if((g.bubble[0]||[]).length>=3&&(g.bubble[1]||[]).length>=3){
+        if(!g.cutShown){g.cutShown=1;cutStart()}
+      }else{
+        try{render()}catch(e){}
+      }
+      return;
+    }
+  }catch(e){console.error('V11 end',e)}
+  return _v11End.apply(this,arguments);
+};
+
+/* ===================== match hooks ===================== */
+var _v11Sim=sim;
+sim=function(){
+  if(g&&g.mode==='PKS')return pks();
+  return _v11Sim.apply(this,arguments);
+};
+var _v11Tune=ddMatchTune;
+ddMatchTune=function(atk,def){
+  var r=_v11Tune.apply(this,arguments);
+  try{
+    if(g&&g.mode==='BINGO'&&g.bingo){
+      [0,1].forEach(function(q){
+        if(g.bingo[q]&&g.bingo[q].length&&g.bingo[q].every(function(o){return o.done})){
+          atk[q]+=8;
+          def[q]+=4;
+        }
+      });
+    }
+  }catch(e){console.error('V11 tune',e)}
+  return r;
+};
+
+/* ===================== rows ===================== */
+var _v11Row=rowHTML;
+rowHTML=function(x,i){
+  try{
+    if(g&&x){
+      if(g.mode==='FLASH'&&g.flashOff)return flashRow(x,i);
+      if(g.mode==='MIRROR'&&g.mirrorPos)return mirrorRow(x,i);
+    }
+  }catch(e){}
+  return _v11Row.apply(this,arguments);
+};
+var _v11RenderRow=renderRow;
+renderRow=function(){
+  var r=_v11RenderRow.apply(this,arguments);
+  try{
+    if(g&&g.mode==='FLASH'&&g.flashOff&&g.row&&g.row.length){
+      var el=document.getElementById('lst');
+      if(el){
+        g.row=shuf(g.row);
+        el.innerHTML=g.row.map(function(x,i){return rowHTML(x,i)}).join('');
+      }
+    }
+  }catch(e){}
+  return r;
+};
+
+/* ===================== mode grid order ===================== */
+var _v11Modes=modes;
+modes=function(){
+  var r=_v11Modes.apply(this,arguments);
+  try{
+    var grid=document.querySelector('.mode-grid');
+    if(grid){
+      var cards=[].slice.call(grid.children),mine=[];
+      cards.forEach(function(c){
+        var oc=c.getAttribute('onclick')||'';
+        if(V11MODES.some(function(k){return oc.indexOf("'"+k+"'")>=0}))mine.push(c);
+      });
+      mine.reverse().forEach(function(c){grid.insertBefore(c,grid.firstChild)});
+    }
+  }catch(e){}
+  return r;
+};
+
+/* ===================== go hook ===================== */
+var _v11Go=go;
+go=function(){
+  var r=_v11Go.apply(this,arguments);
+  try{
+    if(g&&V11MODES.indexOf(g.mode)>=0){
+      initMode();
+      if(document.body.dataset.scr==='match')render();
+    }
+  }catch(e){console.error('V11 go',e)}
+  return r;
+};
+
+/* ===================== leave draft: cleanup ===================== */
+var _v11Home=home;
+home=function(){
+  try{
+    v11close('');
+    clearTimeout(g&&g.flashT);
+    if(DT&&DT.timer)clearInterval(DT.timer);
+    DT=null;
+    QZ=null;
+    PKS_SKIP=false;
+    if(g){
+      g.busy=false;
+      if(g.pksBusy)g.pksBusy=false;
+    }
+  }catch(e){}
+  return _v11Home.apply(this,arguments);
+};
+
+})();
+
+</script><script>
+/* =====================================================================
+   DRAFT DUEL v13 - WORLD CUP (era -> team -> squad -> XI knockout)
+   Flow: pick era -> all teams of that era -> full squad -> arrange XI
+   Loser's team is knocked out, loser picks a new era team.
+   Three knockouts on one manager = the other lifts the World Cup.
+   ===================================================================== */
+(function(){
+'use strict';
+
+var WCUP='WCUP';
+var PK=['#facc15','#38bdf8'];
+var FORM_LIST=['4-3-3','4-4-2','4-2-3-1','3-5-2','3-4-3','5-3-2','4-2-4','4-1-4-1'];
+
+/* ---------- World Cup squads not present in the base database ---------- */
+var WC_EXTRA_RAW=[
+/* 1930 */
+'uy|Uruguay|1930|Ballesteros:GK:80,Nasazzi:CB:88,Mascheroni:CB:80,Tejera:LB:78,Gestido:DM:82,Andrade:CM:88,Fernandez:CM:80,Scarone:AM:90,Cea:ST:86,Castro:ST:84,Dorado:RW:82,Iriarte:LW:80',
+'ar|Argentina|1930|Botasso:GK:78,DellaTorre:CB:80,Paternoster:CB:78,Evaristo:LB:78,Monti:DM:86,Zumelzu:CM:80,Suarez:CM:82,Peucelle:RW:84,Stabile:ST:90,Ferreira:ST:84,Varallo:LW:82,Cherro:ST:82',
+'us|USA|1930|Douglas:GK:74,Moorhouse:RB:74,Wood:CB:78,Tracey:LB:74,Brown:CM:80,Auld:CM:76,Gonsalves:ST:84,Florie:LW:74,Patenaude:ST:80,McGhee:ST:76,Gentle:CM:74',
+'rs|Yugoslavia|1930|Jaksic:GK:78,Ivkovic:CB:80,Milutinovic:CB:78,Arsenijevic:LB:76,Djokic:DM:80,Marjanovic:CB:80,Tirnanic:RW:82,Bek:LW:80,Vujadinovic:ST:82,Hrnjicek:CM:76,Najdanovic:ST:78',
+/* 1934 */
+'it|Italy|1934|Combi:GK:86,Monzeglio:RB:80,Allemandi:CB:82,Caligaris:LB:80,Montu:CM:86,Bertolini:DM:80,Castellazzi:AM:84,Ferrari:CM:84,Orsi:LW:88,Schiavio:ST:90,Guaita:ST:86,Meazza:AM:92',
+'cz|Czechoslovakia|1934|Planicka:GK:86,Ctyroky:CB:80,Zenisko:CB:82,Krcil:LB:78,Kostalek:DM:82,Cambal:CM:80,Sterc:CM:78,Junek:LW:82,Svoboda:ST:84,Sobotka:RW:82,Puc:CM:80,Nejedly:ST:86',
+'de|Germany|1934|Jakob:GK:80,Janes:CB:80,Haringer:LB:78,Zielinski:CM:82,Munzenberg:DM:78,Bender:CM:80,Kobierski:LW:80,Siffling:ST:84,Conen:ST:86,Lehner:RW:80,Hohmann:ST:82',
+'at|Austria|1934|Platzer:GK:80,Cisar:CB:82,Sesta:CB:80,Urbanek:LW:82,Smistik:DM:80,Schall:CM:82,Sindelar:ST:92,Bican:ST:90,Zischek:RW:84,Viertl:LW:78,Walzhofer:ST:78',
+/* 1938 */
+'it|Italy|1938|Olivieri:GK:82,Foni:CB:84,Rava:CB:82,Locatelli:LB:80,Serantoni:DM:82,Andreolo:CM:80,Meazza:AM:92,Ferrari:CM:84,Colaussi:LW:88,Piola:ST:92,Biavati:RW:80,Pasinato:RW:76',
+'hu|Hungary|1938|Szabo:GK:82,Polgar:CB:82,Biro:CB:80,Szalay:LB:78,Szucs:DM:82,Lazar:CM:80,Sas:CM:78,Zsengeller:ST:86,Titkos:RW:84,Sarosi:ST:88,Kohut:CM:80',
+'br|Brazil|1938|Batatais:GK:80,Domingos:CB:86,Machado:CB:80,Nariz:LB:78,Procopio:DM:82,Silveira:CM:80,Afonsinho:CM:78,Lopes:LW:82,Leonidas:ST:92,Romeu:RW:82,Peracio:ST:84',
+'se|Sweden|1938|Bergqvist:GK:80,Eriksson:CB:80,Kallgren:CB:78,Nilsson:LB:78,Almgren:DM:80,Linderholm:CM:78,Svanstrom:RW:82,Gren:ST:88,Nyberg:LW:80,Persson:CM:80,Jonasson:ST:82',
+/* 1950 */
+'uy|Uruguay|1950|Maspoli:GK:82,Gonzalez:CB:80,Tejera:CB:80,Gambetta:LB:80,Varela:DM:88,Andrade:CM:84,Ghiggia:RW:84,Schiaffino:AM:92,Perez:CM:80,Miguez:ST:84,Moran:ST:82,Vidal:LW:80',
+'br|Brazil|1950|Barbosa:GK:82,Augusto:CB:82,Juvenal:CB:80,Bigode:LB:80,Danilo:DM:82,Bauer:CM:84,Zizinho:AM:92,Jair:RW:88,Ademir:ST:92,Chico:LW:84,Baltazar:ST:84,Friaca:ST:82',
+'se|Sweden|1950|Svensson:GK:80,Samuelsson:CB:78,Nilsson:CB:80,Johansson:LB:76,Gard:DM:80,Nordahl:CM:84,Gren:RW:88,Skoglund:LW:84,Jeppson:ST:84,Palmer:ST:82,Sundqvist:CM:78',
+'es|Spain|1950|Ramallets:GK:84,Alonso:CB:80,Parra:CB:78,Gonzalvo2:CM:80,Gonzalvo3:DM:78,Panizo:CM:80,Basora:RW:84,Zarra:ST:90,Gainza:LW:80,Igoa:ST:82,Cesar:ST:80',
+/* 1954 */
+'de|West Germany|1954|Turek:GK:84,Posipal:RB:80,Kohlmeyer:CB:82,Liebich:LB:78,Eckel:DM:80,Mai:CM:80,Morlock:AM:86,Fritz:CM:82,Schaefer:RW:82,Walter:AM:90,Ottmar:ST:88,Rahn:ST:86',
+'at|Austria|1954|Schmied:GK:82,Hanappi:CB:82,Happel:CB:84,Barschandt:LB:78,Ocwirk:CM:88,Koller:DM:80,Korner:RW:84,Wagner:ST:86,Stojaspal:ST:86,Probst:LW:84,Dienst:ST:82',
+'uy|Uruguay|1954|Maspoli:GK:82,Santamaria:CB:84,Martinez:CB:80,Andrade:CM:82,Varela:DM:86,Schiaffino:AM:90,Abbadie:LW:82,Borges:RW:82,Miguez:ST:86,Ambrois:ST:84,Hohberg:ST:82',
+/* 1958 */
+'br|Brazil|1958|Gilmar:GK:86,DjalmaSantos:RB:86,NiltonSantos:LB:88,Zito:AM:88,Orlando:CB:82,Bellini:CB:84,Didi:CM:90,Garrincha:RW:94,Vava:ST:86,Pele:AM:92,Zagallo:LW:82',
+'se|Sweden|1958|Svensson:GK:84,Bergmark:CB:82,Gustavsson:CB:84,Axbom:LB:78,Borjesson:DM:82,Parling:CM:80,Hamrin:RW:88,Gren:AM:86,Simonsson:ST:84,Skoglund:LW:84,Liedholm:CM:88',
+'fr|France|1958|Abbes:GK:80,Kaelbel:CB:80,Jonquet:CB:82,Lerond:LB:78,Penverne:DM:80,Marcel:CM:78,Wisnieski:RW:82,Fontaine:ST:92,Kopa:AM:90,Piantoni:LW:86,Vincent:RW:84',
+/* 1962 */
+'br|Brazil|1962|Gilmar:GK:86,DjalmaSantos:RB:86,NiltonSantos:LB:88,Zito:AM:88,Zozimo:CB:82,Mauro:CB:80,Didi:CM:90,Garrincha:RW:96,Vava:ST:86,Amarildo:LW:82,Pele:AM:94,Zagallo:LW:82,Coutinho:ST:84',
+'cz|Czechoslovakia|1962|Schrojf:GK:82,Tichy:CB:80,Popluhar:CB:82,Novak:LB:78,Pluskal:DM:82,Masopust:AM:88,Stibranyi:CM:78,Scherer:LW:82,Kadraba:ST:80,Kvasnak:AM:84,Jelinek:ST:82',
+'cl|Chile|1962|Escuti:GK:80,Eyzaguirre:CB:80,SanchezR:CB:78,Navarro:LB:78,Rojas:DM:80,Toro:CM:82,Ramirez:RW:82,Landa:CM:78,SanchezL:ST:84,Fouilloux:LW:80,Campos:ST:82',
+'rs|Yugoslavia|1962|Soskic:GK:82,Durkovic:RB:82,Jusufi:CB:80,Markovic:LB:78,Perusic:DM:80,Sekularac:AM:86,Milosevic:CM:80,Jerkovic:ST:88,Galic:LW:82,Skoblar:RW:82,Radakovic:ST:78',
+/* 1966 */
+'gb|England|1966|Banks:GK:90,Cohen:RB:82,Wilson:LB:80,Stiles:DM:84,CharltonB:CB:86,Moore:CB:92,Peters:CM:86,Ball:CM:84,CharltonJ:RW:88,Hurst:ST:88,Hunt:ST:82',
+'de|West Germany|1966|Tilkowski:GK:84,Hottges:RB:80,Schulz:CB:82,Weber:CB:80,Schnellinger:LB:88,Beckenbauer:CM:90,Overath:CM:84,Haller:ST:86,Seeler:ST:86,Held:LW:82,Emmerich:RW:84',
+'pt|Portugal|1966|Pereira:GK:82,Festa:CB:80,Germano:CB:84,Hilario:LB:80,Coluna:DM:86,Graca:CM:80,Augusto:RW:84,Eusebio:ST:94,Torres:ST:86,Simoes:CM:82,Morais:LW:80',
+'ru|Soviet Union|1966|Yashin:GK:90,Ponomarev:CB:80,Shesternyov:CB:82,Danilov:LB:78,Voronin:DM:84,Sabo:CM:80,Chislenko:RW:84,Banishevski:ST:86,Malofeyev:ST:84,Metreveli:LW:82,Khusainov:CM:78',
+/* 1970 */
+'br|Brazil|1970|Felix:GK:82,CarlosAlberto:RB:90,Brito:CB:84,Piazza:CB:80,Everaldo:LB:82,Clodoaldo:DM:84,Gerson:CM:90,Rivelino:LW:90,Jairzinho:RW:90,Tostao:ST:88,Pele:AM:96',
+'it|Italy|1970|Albertosi:GK:84,Burgnich:RB:84,Cera:CB:80,Rosato:LB:80,Facchetti:LB:88,Bertini:DM:80,Mazzola:CM:86,DeSisti:CM:82,Riva:LW:90,Boninsegna:ST:84,Domenghini:RW:82',
+'de|West Germany|1970|Maier:GK:88,Vogts:RB:84,Schnellinger:CB:86,Schulz:CB:82,Hottges:LB:80,Beckenbauer:CM:92,Overath:CM:86,Grabowski:RW:86,Muller:ST:92,Seeler:ST:84,Lohr:LW:82',
+/* 1974 */
+'de|West Germany|1974|Maier:GK:90,Vogts:RB:86,Schwarzenbeck:CB:82,Beckenbauer:CB:94,Breitner:LB:88,Bonhof:DM:84,Overath:CM:86,Hoeness:CM:84,Grabowski:RW:86,Muller:ST:94,Holzenbein:LW:82',
+'br|Brazil|1974|Leao:GK:84,Nelinho:RB:82,PereiraL:CB:84,MarinhoPeres:CB:80,Chagas:LB:84,PauloCezar:RW:84,Rivelino:AM:90,Dirceu:LW:84,Jairzinho:RW:86,Valdomiro:ST:82,Leivinha:ST:80',
+/* 1978 */
+'ar|Argentina|1978|Fillol:GK:86,Olguin:RB:80,Passarella:CB:90,Galvan:CB:82,Tarantini:LB:82,Ardiles:CM:86,Gallego:DM:80,Kempes:ST:90,Luque:RW:84,Bertoni:LW:82,Valencia:ST:80',
+'nl|Netherlands|1978|Schrijvers:GK:82,Krol:LB:88,Brandts:CB:82,Poortvliet:CB:80,Jansen:RB:78,Neeskens:CM:88,KerkhofW:RM:84,KerkhofR:CM:82,Rep:RW:86,Rensenbrink:LW:88,Haan:AM:86',
+'br|Brazil|1978|Leao:GK:84,Toninho:RB:80,Oscar:CB:82,Amaral:CB:78,RodriguesNeto:LB:78,Batista:DM:80,Cerezo:CM:82,Dirceu:LW:84,Zico:AM:88,Rivelino:AM:88,Dinamite:ST:84',
+/* 1982 */
+'it|Italy|1982|Zoff:GK:90,Gentile:RB:86,Scirea:CB:90,Collovati:CB:80,Cabrini:LB:86,Oriali:DM:80,Tardelli:CM:86,Antognoni:AM:86,Causio:RW:84,Rossi:ST:90,Conti:LW:84',
+'de|West Germany|1982|Schumacher:GK:86,Kaltz:RB:82,Stielike:CB:84,ForsterK:CB:82,Briegel:LB:84,Breitner:CM:88,Dremmler:DM:80,Magath:CM:82,Littbarski:AM:86,Rummenigge:ST:90,Hrubesch:ST:82',
+'br|Brazil|1982|WaldirPeres:GK:82,Leandro:RB:86,Oscar:CB:82,Luizinho:CB:80,Junior:LB:88,Cerezo:DM:86,Falcao:CM:90,Socrates:AM:90,Zico:AM:92,Eder:LW:88,Serginho:ST:78',
+'fr|France|1982|Ettori:GK:82,Amoros:RB:84,Tresor:CB:86,Janvion:CB:80,Bossis:LB:84,Tigana:CM:88,Giresse:AM:88,Platini:AM:92,Genghini:CM:80,Rocheteau:ST:84,Six:ST:82',
+/* 1986 */
+'ar|Argentina|1986|Pumpido:GK:82,Cuciuffo:RB:80,Brown:CB:84,Ruggeri:CB:86,Olarticoechea:LB:80,Batista:DM:82,Enrique:CM:80,Burruchaga:AM:86,Maradona:AM:96,Valdano:ST:88,Giusti:LW:78',
+'de|West Germany|1986|Schumacher:GK:86,Berthold:RB:82,ForsterK:CB:82,Briegel:LB:84,Brehme:LB:86,Matthaus:CM:90,Magath:CM:84,Eder:LW:82,Littbarski:AM:84,Rummenigge:ST:88,Voller:ST:86',
+'fr|France|1986|Bats:GK:84,Amoros:RB:84,Battiston:CB:82,Bossis:LB:84,Tigana:CM:86,Giresse:AM:88,Platini:AM:92,Fernandez:CM:82,Rocheteau:ST:84,Stopyra:ST:82,Bellone:LW:80',
+'br|Brazil|1986|Carlos:GK:84,Josimar:RB:84,Edinho:CB:82,JulioCesar:CB:80,Branco:LB:84,Elzo:DM:80,Alemao:CM:82,Socrates:AM:88,Zico:AM:90,Careca:ST:90,Junior:LW:86',
+/* 1990 */
+'ar|Argentina|1990|Goycochea:GK:86,Ruggeri:CB:86,Simon:CB:80,Monzon:LB:80,Olarticoechea:LB:80,Basualdo:DM:78,Burruchaga:AM:86,Maradona:AM:94,Troglio:CM:80,Caniggia:ST:86,Dezotti:ST:78',
+'cm|Cameroon|1990|NKono:GK:84,Tataw:RB:80,Kunde:CB:82,Massing:CB:80,Ebwelle:LB:76,Makanaky:CM:80,Mfede:DM:78,OmamBiyik:ST:84,Milla:ST:84,Maboang:CM:78,Biyik:ST:78',
+'br|Brazil|1990|Taffarel:GK:86,Jorginho:RB:84,Gomes:CB:82,Aldair:CB:84,Branco:LB:82,Dunga:DM:84,Alemao:CM:82,Valdo:AM:82,Careca:ST:88,Muller:ST:84,Romario:ST:86',
+/* 1994 */
+'br|Brazil|1994|Taffarel:GK:88,Jorginho:RB:84,Aldair:CB:86,MarcioSantos:CB:82,Branco:LB:84,Dunga:DM:86,MauroSilva:DM:82,Mazinho:CM:80,Rai:AM:84,Bebeto:ST:88,Romario:ST:92',
+'it|Italy|1994|Pagliuca:GK:86,Mussi:RB:80,Baresi:CB:90,Maldini:LB:90,Benarrivo:LB:82,Albertini:CM:84,BaggioD:DM:82,Donadoni:RW:84,BaggioR:AM:92,Casiraghi:ST:82,Signori:LW:86',
+'se|Sweden|1994|Ravelli:GK:82,NilssonR:CB:80,AnderssonP:CB:82,Bjorklund:LB:80,Thern:CM:84,Ingesson:DM:80,Brolin:AM:88,Dahlin:ST:84,AnderssonK:ST:82,Mild:LW:80,Larsson:ST:80',
+'bg|Bulgaria|1994|Mihaylov:GK:80,Kremenliev:RB:78,Ivanov:CB:80,Hubchev:CB:78,Tsvetanov:LB:80,Yankov:DM:78,Balakov:AM:88,Lechkov:CM:84,Sirakov:LW:82,Stoichkov:ST:92,Kostadinov:ST:80',
+/* 1998 */
+'fr|France|1998|Barthez:GK:88,Thuram:RB:88,Blanc:CB:88,Desailly:CB:88,Lizarazu:LB:86,Deschamps:DM:86,Petit:CM:82,Karembeu:CM:80,Zidane:AM:94,Djorkaeff:AM:84,Guivarch:ST:82',
+'br|Brazil|1998|Taffarel:GK:84,Cafu:RB:88,Aldair:CB:84,Baiano:CB:80,RobertoCarlos:LB:90,Dunga:DM:84,CesarSampaio:DM:82,Rivaldo:AM:92,Leonardo:LW:84,Ronaldo:ST:96,Bebeto:ST:84',
+'hr|Croatia|1998|Ladic:GK:82,Bilic:CB:82,Stimac:CB:80,Jarni:LB:84,Simic:RB:80,Asanovic:CM:84,Boban:AM:88,Prosinecki:AM:86,Suker:ST:90,Vlaovic:ST:82,Stanic:CM:80',
+'nl|Netherlands|1998|vanDerSar:GK:88,Reiziger:RB:82,deBoerF:CB:86,Stam:CB:88,Numan:LB:80,Davids:DM:86,Cocu:CM:84,deBoerR:AM:82,Overmars:LW:88,Bergkamp:ST:90,Kluivert:ST:86',
+/* 2002 */
+'br|Brazil|2002|Marcos:GK:86,Cafu:RB:88,Lucio:CB:86,RoqueJunior:CB:82,RobertoCarlos:LB:90,GilbertoSilva:DM:84,Juninho:CM:82,Ronaldinho:AM:92,Rivaldo:AM:90,Ronaldo:ST:96,Edilson:ST:78',
+'de|Germany|2002|Kahn:GK:92,Linke:CB:82,Ramelow:CB:80,Metzelder:CB:82,Frings:RB:82,Ballack:CM:88,Hamann:DM:84,Schneider:RM:82,Klose:ST:86,Neuville:ST:82,Bode:LW:78',
+'es|Spain|2002|Casillas:GK:86,Puyol:RB:84,Hierro:CB:88,Nadal:CB:80,Juanfran:LB:78,Baraja:CM:84,Helguera:DM:82,Valeron:AM:86,Joaquin:RW:84,Raul:ST:90,Morientes:ST:86',
+/* 2006 */
+'it|Italy|2006|Buffon:GK:92,Zambrotta:RB:86,Cannavaro:CB:92,Materazzi:CB:84,Grosso:LB:84,Gattuso:DM:84,Pirlo:CM:90,Perrotta:CM:82,Totti:AM:90,Toni:ST:88,DelPiero:ST:84',
+'fr|France|2006|Barthez:GK:84,Sagnol:RB:84,Thuram:CB:88,Gallas:CB:86,Abidal:LB:84,Makelele:DM:88,Vieira:CM:88,Zidane:AM:94,Ribery:RW:86,Henry:ST:92,Malouda:LW:82',
+'de|Germany|2006|Lehmann:GK:86,Friedrich:RB:82,Mertesacker:CB:84,Metzelder:CB:82,Lahm:LB:88,Frings:DM:84,Ballack:CM:90,Schneider:RM:82,Schweinsteiger:LM:84,Klose:ST:90,Podolski:ST:86',
+'pt|Portugal|2006|Ricardo:GK:84,Miguel:RB:82,Carvalho:CB:88,Meira:CB:80,Valente:LB:80,Maniche:CM:84,Petit:DM:80,Figo:RW:88,Deco:AM:88,RonaldoC:LW:90,Pauleta:ST:84',
+/* 2010 */
+'es|Spain|2010|Casillas:GK:90,Ramos:RB:88,Pique:CB:88,Puyol:CB:86,Capdevila:LB:82,Busquets:DM:86,Xavi:CM:92,Iniesta:LM:90,Silva:RW:86,Villa:ST:90,Pedro:LW:82',
+'de|Germany|2010|Neuer:GK:88,Lahm:RB:88,Mertesacker:CB:84,Friedrich:CB:82,Boateng:LB:82,Khedira:CM:82,Schweinsteiger:CM:88,Ozil:AM:88,Muller:RW:86,Klose:ST:88,Podolski:LW:84',
+'ar|Argentina|2010|Romero:GK:82,Otamendi:RB:80,Demichelis:CB:82,Samuel:CB:84,Heinze:LB:80,Mascherano:DM:86,DiMaria:LW:84,Veron:CM:84,Messi:RW:94,Higuain:ST:88,Tevez:ST:88',
+'br|Brazil|2010|JulioCesar:GK:88,Maicon:RB:88,Lucio:CB:88,Juan:CB:84,Bastos:LB:80,GilbertoSilva:DM:84,Melo:CM:80,Elano:RM:82,Kaka:AM:90,Robinho:LW:86,Fabiano:ST:86',
+/* 2018 */
+'fr|France|2018|Lloris:GK:88,Pavard:RB:82,Varane:CB:88,Umtiti:CB:84,HernandezL:LB:84,Kante:DM:88,Pogba:CM:88,Matuidi:CM:82,Griezmann:AM:90,Mbappe:RW:90,Giroud:ST:82',
+'br|Brazil|2018|Alisson:GK:88,Marcelo:LB:88,ThiagoSilva:CB:88,Miranda:CB:84,Fagner:RB:80,Casemiro:DM:86,Paulinho:CM:82,Coutinho:AM:86,Willian:RW:84,Neymar:LW:92,Jesus:ST:84',
+'es|Spain|2018|DeGea:GK:88,Carvajal:RB:86,Ramos:CB:90,Pique:CB:88,Alba:LB:86,Busquets:DM:88,Koke:CM:84,Iniesta:AM:88,Silva:RW:86,Isco:AM:86,Costa:ST:86',
+'pt|Portugal|2018|RuiPatricio:GK:84,Soares:RB:78,Pepe:CB:86,Fonte:CB:80,Guerreiro:LB:84,William:DM:82,Moutinho:CM:84,SilvaB:RW:86,Guedes:LW:82,Ronaldo:ST:94,SilvaA:ST:82',
+/* 2022 */
+'ar|Argentina|2022|E Martinez:GK:87,Molina:RB:80,Romero:CB:85,Otamendi:CB:82,Tagliafico:LB:79,DePaul:CM:84,Enzo:CM:85,MacAllister:CM:84,Messi:RW:91,Alvarez:ST:86,Lautaro:ST:85',
+'br|Brazil|2022|Alisson:GK:88,Militao:RB:84,Marquinhos:CB:88,ThiagoSilva:CB:86,Danilo:LB:82,Casemiro:DM:88,Paqueta:CM:84,Raphinha:RW:84,Neymar:AM:92,Vinicius:LW:88,Richarlison:ST:84',
+'gb|England|2022|Pickford:GK:84,Walker:RB:84,Stones:CB:86,Maguire:CB:82,Shaw:LB:84,Rice:DM:86,Bellingham:CM:86,Saka:RW:86,Mount:AM:82,Foden:LW:84,Kane:ST:92',
+'pt|Portugal|2022|Costa:GK:84,Cancelo:RB:86,Pepe:CB:82,Dias:CB:88,Guerreiro:LB:84,Carvalho:DM:82,SilvaB:CM:86,Fernandes:AM:88,Otavio:RW:80,Ramos:ST:84,Ronaldo:ST:88',
+/* 2026 (projected) */
+'ar|Argentina|2026|E Martinez:GK:87,Molina:RB:80,Romero:CB:85,Otamendi:CB:82,Lisandro:CB:84,Tagliafico:LB:79,DePaul:CM:84,Enzo:CM:85,MacAllister:CM:84,Messi:RW:91,Alvarez:ST:86,Lautaro:ST:85,Garnacho:LW:82,NicoPaz:AM:80,Almada:AM:79',
+'br|Brazil|2026|Alisson:GK:89,Danilo:RB:80,Marquinhos:CB:86,Gabriel:CB:85,Wendell:LB:80,BrunoGuimaraes:DM:84,JoaoGomes:DM:80,Rodrygo:RW:87,Vinicius:LW:91,Raphinha:RW:86,Endrick:ST:82,Richarlison:ST:80,Paqueta:AM:84',
+'fr|France|2026|Maignan:GK:87,Kounde:RB:83,Saliba:CB:87,Upamecano:CB:84,HernandezT:LB:84,Tchouameni:DM:85,Camavinga:CM:84,Griezmann:AM:86,Mbappe:ST:93,Dembele:RW:85,Barcola:LW:83,Giroud:ST:80,Olise:AM:83',
+'es|Spain|2026|UnaiSimon:GK:85,Carvajal:RB:84,LeNormand:CB:83,Laporte:CB:83,Cucurella:LB:83,Rodri:DM:90,Pedri:CM:88,Fabian:CM:84,Olmo:AM:85,Yamal:RW:89,Williams:LW:86,Morata:ST:80,FerranTorres:LW:82',
+'gb|England|2026|Pickford:GK:83,Walker:RB:82,Stones:CB:85,Guehi:CB:83,Trippier:LB:80,Rice:DM:87,Bellingham:AM:90,Foden:LW:87,Saka:RW:88,Kane:ST:88,Palmer:AM:84,Mainoo:CM:80,Watkins:ST:82',
+'pt|Portugal|2026|CostaD:GK:86,Cancelo:RB:84,Dias:CB:88,Inacio:CB:82,Mendes:LB:86,Palhinha:DM:86,Vitinha:CM:86,Fernandes:AM:88,SilvaB:RW:86,Leao:LW:88,Ronaldo:ST:86,Neto:RW:82',
+'de|Germany|2026|TerStegen:GK:86,Kimmich:RB:86,Tah:CB:84,Schlotterbeck:CB:84,Raum:LB:82,Andrich:DM:82,Goretzka:CM:84,Musiala:AM:90,Wirtz:AM:90,Sane:RW:86,Havertz:ST:86,Fuhrich:LW:82',
+'nl|Netherlands|2026|Verbruggen:GK:82,Dumfries:RB:82,DeLigt:CB:86,VanDijk:CB:90,Ake:LB:84,DeJong:CM:88,Schouten:DM:82,Simons:AM:84,Gakpo:LW:86,Depay:ST:84,Frimpong:RW:82',
+'it|Italy|2026|Donnarumma:GK:88,DiLorenzo:RB:84,Bastoni:CB:88,Buongiorno:CB:84,Dimarco:LB:86,Barella:CM:88,Jorginho:DM:84,Tonali:CM:84,Chiesa:RW:86,Retegui:ST:82,Raspadori:ST:80',
+'be|Belgium|2026|Casteels:GK:84,Castagne:RB:82,Faes:CB:82,Debast:CB:80,Theate:LB:80,Onana:DM:84,Tielemans:CM:84,DeBruyne:AM:90,Doku:LW:88,Trossard:RW:84,Openda:ST:84',
+'hr|Croatia|2026|Livakovic:GK:86,Stanisic:RB:80,Gvardiol:CB:88,Sutalo:CB:82,Sosa:LB:80,Kovacic:CM:86,Brozovic:DM:86,Modric:AM:88,Majer:AM:82,Kramaric:ST:84,Baturina:AM:80',
+'uy|Uruguay|2026|Rochet:GK:82,Araujo:CB:86,Gimenez:CB:86,Olivera:LB:80,Valverde:CM:90,Ugarte:DM:84,Bentancur:CM:84,DeLaCruz:LW:82,Nunez:ST:86,Pellistri:RW:80,Vecino:CM:80',
+'ma|Morocco|2026|Bounou:GK:88,Hakimi:RB:88,Aguerd:CB:84,Saiss:CB:82,Mazraoui:LB:84,Amrabat:DM:84,Ounahi:CM:82,Ziyech:RW:84,Boufal:LW:82,EnNesyri:ST:84,Harit:AM:80',
+'us|USA|2026|Turner:GK:82,Dest:RB:82,Richards:CB:82,Ream:CB:80,Robinson:LB:82,Adams:DM:84,McKennie:CM:82,Musah:CM:80,Pulisic:LW:88,Weah:RW:82,Balogun:ST:82',
+'jp|Japan|2026|Suzuki:GK:80,Tomiyasu:RB:84,Itakura:CB:82,Machida:CB:80,Ito:LB:80,Endo:DM:84,Kamada:CM:82,Kubo:RW:84,Mitoma:LW:86,Minamino:AM:82,Ueda:ST:80',
+'mx|Mexico|2026|Malagon:GK:82,SanchezJ:RB:80,Montes:CB:82,Vasquez:CB:80,Gallardo:LB:80,AlvarezE:DM:84,Romo:CM:80,Lozano:RW:84,Pineda:AM:82,GimenezS:ST:84,Vega:LW:80',
+'co|Colombia|2026|Ospina:GK:82,Munoz:RB:82,SanchezD:CB:82,Cuesta:CB:80,Mojica:LB:80,Lerma:DM:84,Uribe:CM:82,James:AM:86,Diaz:LW:88,Arias:RW:80,Cordoba:ST:80',
+'dk|Denmark|2026|Schmeichel:GK:84,Andersen:CB:84,Vestergaard:CB:82,Kristiansen:LB:80,Maehle:RB:82,Hojbjerg:DM:84,Eriksen:AM:86,Hjulmand:CM:84,Damsgaard:LW:82,SkovOlsen:RW:82,Hojlund:ST:84',
+'ch|Switzerland|2026|Sommer:GK:86,Widmer:RB:80,Akanji:CB:86,Schar:CB:82,Rodriguez:LB:80,Xhaka:DM:86,Freuler:CM:82,Aebischer:CM:80,Shaqiri:RW:84,Vargas:LW:82,Embolo:ST:84',
+'at|Austria|2026|Pentz:GK:80,Posch:CB:82,Danso:CB:82,Lienhart:CB:80,Mwene:LB:78,Laimer:DM:84,Seiwald:CM:82,Sabitzer:CM:84,Baumgartner:AM:84,Arnautovic:ST:84,Gregoritsch:ST:80',
+'sn|Senegal|2026|Mendy:GK:86,Koulibaly:CB:86,Diallo:CB:82,Sabaly:RB:80,Jakobs:LB:80,Gueye:DM:84,Ciss:CM:80,Sarr:RW:84,Mane:LW:86,Jackson:ST:84,Diatta:RW:80',
+'ng|Nigeria|2026|Nwabali:GK:82,Ajayi:CB:80,Troost:CB:82,Sanusi:LB:80,Aina:RB:80,Ndidi:DM:84,Iwobi:CM:82,Chukwueze:RW:84,Simon:LW:82,Osimhen:ST:90,Iheanacho:ST:80',
+'kr|South Korea|2026|Jo:GK:80,KimMinJae:CB:88,KimYoungGwon:CB:80,LeeKiJe:LB:78,Seol:RB:78,HwangInBeom:CM:82,LeeJaeSung:AM:80,LeeKangIn:RW:84,Son:LW:88,HwangHeeChan:ST:82,ChoGueSung:ST:80',
+'au|Australia|2026|Ryan:GK:82,Souttar:CB:82,Rowles:CB:78,Atkinson:RB:78,Behich:LB:78,Irvine:CM:82,Baccus:DM:78,McGree:AM:82,Goodwin:LW:80,Boyle:RW:80,Duke:ST:78'
+].join('\n');
+
+function parseWC(l){
+  var a=l.split('|'); if(a.length<4)return null;
+  var c=a[0],n=a[1],y=a[2],ps=a[3].split(',');
+  var pl=ps.map(function(s){var b=s.split(':');return {n:b[0],p:b[1],o:+b[2]||60,id:b[0]+c+y,c:c,y:y};}).filter(function(x){return x.n&&x.p;});
+  return {c:c,n:n,y:y,pl:pl,wc:true};
+}
+var WC_EXTRA=WC_EXTRA_RAW.split('\n').map(parseWC).filter(Boolean);
+
+var WC_YEARS={};
+[1930,1934,1938,1950,1954,1958,1962,1966,1970,1974,1978,1982,1986,1990,1994,1998,2002,2006,2010,2014,2018,2022,2026].forEach(function(y){WC_YEARS[y]=1});
+var WC_CHAMP={1930:'uy',1934:'it',1938:'it',1950:'uy',1954:'de',1958:'br',1962:'br',1966:'gb',1970:'br',1974:'de',1978:'ar',1982:'it',1986:'ar',1990:'de',1994:'br',1998:'fr',2002:'br',2006:'it',2010:'es',2014:'de',2018:'fr',2022:'ar'};
+var WC_HOST={1930:'Uruguay',1934:'Italy',1938:'France',1950:'Brazil',1954:'Switzerland',1958:'Sweden',1962:'Chile',1966:'England',1970:'Mexico',1974:'West Germany',1978:'Argentina',1982:'Spain',1986:'Mexico',1990:'Italy',1994:'USA',1998:'France',2002:'Korea/Japan',2006:'Germany',2010:'South Africa',2014:'Brazil',2018:'Russia',2022:'Qatar',2026:'USA/Canada/Mexico'};
+
+/* ---------- helpers ---------- */
+function teamKey(t){return t?(t.c+'|'+t.y+'|'+t.n):'';}
+function grp(pos){if(pos==='GK')return 'GK';if(['CB','LB','RB','DF'].indexOf(pos)>=0)return 'DEF';if(['DM','CM','AM','LM','RM','MF'].indexOf(pos)>=0)return 'MID';return 'FWD';}
+function sn(n){return String(n||'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');}
+function maxOvr(t){var m=60;(t.pl||[]).forEach(function(x){if(x.o>m)m=x.o});return m;}
+function wcPool(){
+  var seen={},out=[];
+  function add(t){
+    if(!t||!t.pl||t.pl.length<11)return;
+    if(!WC_YEARS[+t.y])return;
+    var k=teamKey(t);if(seen[k])return;seen[k]=1;out.push(t);
+  }
+  try{DB.filter(function(s){return !s.k;}).forEach(add);}catch(e){}
+  WC_EXTRA.forEach(add);
+  out.sort(function(a,b){return (+b.y||0)-(+a.y||0)||String(a.n).localeCompare(String(b.n));});
+  return out;
+}
+function wcEff(p,pos){
+  if(!p)return 0;
+  if(pos==='GK')return p.p==='GK'?p.o:Math.max(28,p.o-25);
+  if(p.p==='GK')return Math.max(28,p.o-22);
+  if(p.p===pos)return p.o;
+  if((AC[pos]||[pos]).indexOf(p.p)>=0)return Math.max(30,p.o-2);
+  if(grp(p.p)===grp(pos))return Math.max(30,p.o-7);
+  return Math.max(30,p.o-13);
+}
+
+/* ---------- state ---------- */
+var WC=null;
+function wcReset(){
+  WC={
+    pool:wcPool(), teams:[null,null], form:['4-3-3','4-3-3'],
+    lineup:[null,null], lineupForm:['',''], lives:[3,3],
+    own:{}, out:{}, stage:'era0', pickTurn:0, era:null, setupTurn:0,
+    lastLM:null, lastW:-1, lastLoser:-1, round:1, history:[], sel:null
+  };
+}
+function formRows(f){return FM[f]||FM['4-3-3'];}
+function wcBench(turn){
+  var t=WC.teams[turn];if(!t)return [];
+  var inXi={};(WC.lineup[turn]||[]).forEach(function(x){if(x)inXi[x.id]=1;});
+  return t.pl.filter(function(x){return !inXi[x.id];});
+}
+function wcTeamLabel(q){var t=WC&&WC.teams[q];return t?(t.n+' '+t.y):('Player '+(q+1));}
+function wcLineup(turn){
+  var t=WC.teams[turn];
+  if(!t)return [];
+  if(!WC.lineup[turn]||WC.lineupForm[turn]!==WC.form[turn])wcAutoFill(turn);
+  return WC.lineup[turn];
+}
+function wcEffLineup(turn){
+  var slots=formRows(WC.form[turn]).flat();
+  return slots.map(function(pos,i){
+    var p=(WC.lineup[turn]||[])[i];
+    if(!p)return null;
+    return {n:p.n,p:pos,o:wcEff(p,pos),id:p.id,c:p.c,y:p.y,nat:p.p,slotPos:pos};
+  });
+}
+function wcAutoFill(turn){
+  var t=WC.teams[turn];if(!t)return;
+  var slots=formRows(WC.form[turn]).flat();
+  var us={},out=slots.map(function(){return null;});
+  var gi=slots.indexOf('GK');
+  if(gi>=0){
+    var gk=t.pl.filter(function(x){return x.p==='GK';}).sort(function(a,b){return b.o-a.o;})[0];
+    if(gk){out[gi]=gk;us[gk.id]=1;}
+  }
+  slots.forEach(function(pos,i){
+    if(out[i])return;
+    var avail=t.pl.filter(function(x){return !us[x.id];});
+    if(!avail.length)return;
+    var exact=avail.filter(function(x){return x.p===pos;});
+    var nat=avail.filter(function(x){return (AC[pos]||[pos]).indexOf(x.p)>=0;});
+    var same=avail.filter(function(x){return grp(x.p)===grp(pos);});
+    var cand=exact.length?exact:(nat.length?nat:(same.length?same:avail.filter(function(x){return x.p!=='GK';})));
+    if(!cand.length)cand=avail;
+    var best=cand.slice().sort(function(a,b){return b.o-a.o;})[0];
+    out[i]=best;us[best.id]=1;
+  });
+  WC.lineup[turn]=out;WC.lineupForm[turn]=WC.form[turn];WC.sel=null;
+}
+function wcStrength(turn){
+  var slots=formRows(WC.form[turn]).flat();
+  var lu=WC.lineup[turn]||[];
+  var sum={ATK:0,ATKn:0,MID:0,MIDn:0,DEF:0,DEFn:0,OVR:0,OVRn:0};
+  lu.forEach(function(p,i){
+    if(!p)return;var pos=slots[i];var e=wcEff(p,pos);
+    sum.OVR+=e;sum.OVRn++;
+    var g=grp(pos);
+    if(g==='FWD'){sum.ATK+=e;sum.ATKn++;}
+    else if(g==='MID'){sum.MID+=e;sum.MIDn++;}
+    else {sum.DEF+=e;sum.DEFn++;}
+  });
+  var R=function(a,n){return n?Math.round(a/n):0;};
+  return {atk:R(sum.ATK,sum.ATKn),mid:R(sum.MID,sum.MIDn),def:R(sum.DEF,sum.DEFn),ovr:R(sum.OVR,sum.OVRn)};
+}
+function wcEraList(){
+  var m={};
+  WC.pool.forEach(function(t){var y=+t.y;m[y]=m[y]||[];m[y].push(t);});
+  return Object.keys(m).map(Number).sort(function(a,b){return b-a;}).map(function(y){
+    var teams=m[y].slice().sort(function(a,b){return maxOvr(b)-maxOvr(a);});
+    return {y:y,teams:teams,champ:WC_CHAMP[y]||null};
+  });
+}
+function wcEraTeams(y){
+  return WC.pool.filter(function(t){return +t.y===+y;}).sort(function(a,b){return maxOvr(b)-maxOvr(a);});
+}
+
+/* ---------- css ---------- */
+(function(){
+  var s=document.createElement('style');
+  s.textContent=[
+  '.wc-screen{max-width:560px;margin:0 auto;padding-bottom:26px;animation:wcIn .32s ease}',
+  '@keyframes wcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}',
+  '.wc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}',
+  '.wc-round{font:900 .66rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.26em;color:#94a3b8}',
+  '.wc-h1{font:900 2rem/1 "Barlow Condensed",Arial,sans-serif;font-style:italic;background:linear-gradient(180deg,#fff,#facc15);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}',
+  /* hero */
+  '.wc-hero{position:relative;border-radius:20px;padding:12px;background:linear-gradient(150deg,#111c36,#060b16);border:1px solid rgba(148,163,184,.22);box-shadow:0 18px 44px rgba(0,0,0,.5);overflow:hidden;margin-bottom:14px}',
+  '.wc-hero:before{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(250,204,21,.2),transparent 66%)}',
+  '.wc-vs{display:flex;align-items:stretch;gap:8px;position:relative;z-index:1}',
+  '.wc-pcard{flex:1;min-width:0;border-radius:14px;padding:9px 10px;background:rgba(8,13,24,.72);border:1px solid rgba(148,163,184,.16)}',
+  '.wc-pcard.on{border-color:rgba(250,204,21,.55);box-shadow:0 0 20px rgba(250,204,21,.14)}',
+  '.wc-plabel{font:900 .58rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.2em;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:6px}',
+  '.wc-pname{font:900 .95rem/1.15 "Barlow Condensed",Arial,sans-serif;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.wc-pteam{font:800 .66rem/1.25 "Barlow Condensed",Arial,sans-serif;color:#94a3b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1em}',
+  '.wc-hearts{display:flex;gap:4px}',
+  '.wc-h{width:11px;height:11px;border-radius:50%;background:#1e293b;border:1px solid #334155;display:inline-block}',
+  '.wc-h.on{background:linear-gradient(180deg,#fde047,#ca8a04);border-color:#fde047;box-shadow:0 0 7px rgba(250,204,21,.55)}',
+  /* rows */
+  '.wc-rowcard{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:15px;background:linear-gradient(180deg,rgba(20,30,52,.92),rgba(9,15,28,.96));border:1px solid rgba(148,163,184,.18);margin-bottom:8px;text-align:left;color:#e2e8f0;transition:transform .14s,border-color .2s}',
+  '.wc-rowcard:active{transform:scale(.984)}',
+  '.wc-rowcard.champ{border-color:rgba(250,204,21,.45);box-shadow:0 0 16px rgba(250,204,21,.1)}',
+  '.wc-rowcard.off{opacity:.4;filter:grayscale(.7)}',
+  '.wc-year{flex:none;width:62px;text-align:center}',
+  '.wc-year b{display:block;font:900 1.5rem/1 "Barlow Condensed",Arial,sans-serif;color:#facc15;font-style:italic}',
+  '.wc-year small{display:block;font:800 .5rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.16em;color:#64748b;margin-top:3px}',
+  '.wc-flag{flex:none;width:42px;height:28px;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0b1220;border:1px solid rgba(255,255,255,.1);font-size:20px}',
+  '.wc-flag svg{width:100%;height:100%}',
+  '.wc-rinfo{flex:1;min-width:0}',
+  '.wc-rinfo b{display:block;font:900 1.02rem/1.12 "Barlow Condensed",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.wc-rinfo b i{font-style:normal;color:#facc15;font-size:.85em}',
+  '.wc-rinfo small{display:block;font:700 .68rem/1.3 "Barlow Condensed",Arial,sans-serif;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.wc-ovr{flex:none;text-align:center;font:900 1.2rem/1 "Barlow Condensed",Arial,sans-serif;color:#5eead4}',
+  '.wc-ovr small{display:block;font:700 .48rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.12em;color:#64748b;margin-top:2px}',
+  '.wc-chev{flex:none;color:#64748b;font:900 1.1rem/1 Arial}',
+  '.wc-star{margin-left:2px;color:#facc15;font-size:14px}',
+  '.wc-sect{font:900 .64rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.24em;color:#94a3b8;margin:16px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}',
+  '.wc-sect b{color:#facc15}',
+  '.wc-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}',
+  '.wc-chips::-webkit-scrollbar{display:none}',
+  '.wc-fchip{flex:none;padding:7px 13px;border-radius:999px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.75);color:#cbd5e1;font:900 .74rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.05em}',
+  '.wc-fspin{display:flex;align-items:center;gap:7px;margin:0 0 8px}',
+  '.wc-arrow{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.8);color:#e2e8f0;font:900 18px/28px Arial;text-align:center}',
+  '.wc-arrow:active{transform:scale(.92)}',
+  '.wc-fscroll{flex:1;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}',
+  '.wc-fscroll::-webkit-scrollbar{display:none}',
+  '.wc-fcard{flex:0 0 82px;scroll-snap-align:center;border-radius:13px;border:1px solid rgba(148,163,184,.22);background:rgba(12,20,38,.85);padding:6px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#cbd5e1;transition:transform .16s,background .2s}',
+  '.wc-fcard.on{background:linear-gradient(180deg,#fde047,#ca8a04);color:#1a1200;border-color:#fde047;box-shadow:0 0 16px rgba(250,204,21,.35)}',
+  '.wc-fmini{display:flex;flex-direction:column;gap:2.5px;align-items:center;height:26px;justify-content:center}',
+  '.wc-fmini span{display:flex;gap:2.5px}',
+  '.wc-fmini i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.8;display:block}',
+  '.wc-fcard b{font:900 10px/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.05em}',
+  '.wc-fchip.on{background:linear-gradient(180deg,#fde047,#ca8a04);color:#1a1200;border-color:#fde047}',
+  /* pitch */
+  '.wcp{position:relative;max-width:356px;margin:12px auto 0;height:436px;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 0 70px rgba(0,0,0,.55),0 18px 38px rgba(0,0,0,.45);background:radial-gradient(120% 80% at 50% 0,rgba(255,255,255,.07),transparent 60%),repeating-linear-gradient(0deg,#0e6042 0 38px,#0c563a 38px 76px)}',
+  '.wcp-ln{position:absolute;pointer-events:none;border-color:rgba(255,255,255,.22)}',
+  '.wcp-half{left:6%;right:6%;top:50%;height:1.5px;background:rgba(255,255,255,.22)}',
+  '.wcp-circle{left:50%;top:50%;width:88px;height:88px;border:1.5px solid rgba(255,255,255,.22);border-radius:50%;transform:translate(-50%,-50%)}',
+  '.wcp-dot{left:50%;top:50%;width:4px;height:4px;background:rgba(255,255,255,.3);border-radius:50%;transform:translate(-50%,-50%)}',
+  '.wcp-box{left:20%;right:20%;height:64px;border:1.5px solid rgba(255,255,255,.2)}',
+  '.wcp-box.top{top:0;border-top:none;border-radius:0 0 3px 3px}',
+  '.wcp-box.bot{bottom:0;border-bottom:none;border-radius:3px 3px 0 0}',
+  '.wcp-goal{left:37%;right:37%;height:22px;border:1.5px solid rgba(255,255,255,.22);background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 2px,transparent 2px 7px)}',
+  '.wcp-goal.top{top:0;border-top:none}',
+  '.wcp-goal.bot{bottom:0;border-bottom:none}',
+  '.wcp-fw{position:absolute;inset:7px;border:1.5px solid rgba(255,255,255,.14);border-radius:12px;pointer-events:none}',
+  '.wcp-rows{position:absolute;inset:62px 2px 50px;display:flex;flex-direction:column;justify-content:space-between;z-index:2}',
+  '.wcp-row{display:flex;justify-content:space-evenly;align-items:center}',
+  '.wcp-tok{width:58px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:transform .16s}',
+  '.wcp-tok:active{transform:scale(.94)}',
+  '.wcp-face{position:relative;width:42px;height:42px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 24%,#2c3f66,#0c1424 72%);border:2px solid var(--kc,#facc15);box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16);color:#fff}',
+  '.wcp-face b{font:900 14px/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.01em}',
+  '.wcp-face em{font:900 7px/1 "Barlow Condensed",Arial,sans-serif;font-style:normal;letter-spacing:.1em;color:#94a3b8;margin-top:1px}',
+  '.wcp-nm{font:800 9px/1 "Barlow Condensed",Arial,sans-serif;color:#e2e8f0;background:rgba(2,6,14,.72);padding:2px 5px;border-radius:5px;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px #000}',
+  '.wcp-tok.sel .wcp-face{box-shadow:0 0 0 3px #facc15,0 0 20px rgba(250,204,21,.75);transform:scale(1.1)}',
+  '.wcp-tok.sel .wcp-nm{background:#facc15;color:#111}',
+  '.wcp-tok.empty .wcp-face{background:rgba(6,12,22,.42);border-style:dashed;border-color:rgba(255,255,255,.28);color:#64748b}',
+  '.wcp-tok.empty .wcp-face b{font-size:9px;letter-spacing:.06em;color:#94a3b8}',
+  '.wcp-tok.empty .wcp-nm{display:none}',
+  '.wcp-tok.off .wcp-face{border-color:#f59e0b;border-style:solid}',
+  '.wcp-bad{position:absolute;right:-3px;top:-4px;width:13px;height:13px;border-radius:50%;background:#f59e0b;color:#111;font:900 9px/13px Arial;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.5)}',
+  '.wcp-cflag{position:absolute;left:8px;top:8px;font-size:18px;z-index:3;opacity:.9}',
+  /* bench */
+  '.wc-bench{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 10px;scrollbar-width:none}',
+  '.wc-bench::-webkit-scrollbar{display:none}',
+  '.wc-bcard{flex:none;display:flex;align-items:center;gap:7px;border-radius:13px;padding:7px 10px 7px 7px;background:rgba(12,20,38,.86);border:1px solid rgba(148,163,184,.2);text-align:left;color:#e2e8f0}',
+  '.wc-bcard:active{transform:scale(.96)}',
+  '.wc-bcard.on{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,.45)}',
+  '.wc-bface{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 11px/1 "Barlow Condensed",Arial,sans-serif;background:#16203a;border:1.5px solid rgba(148,163,184,.4)}',
+  '.wc-bcard b{display:block;font:900 .84rem/1.05 "Barlow Condensed",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92px}',
+  '.wc-bcard small{display:block;font:700 .58rem/1.3 "Barlow Condensed",Arial,sans-serif;color:#94a3b8;margin-top:1px}',
+  '.wc-nosub{font:700 .78rem/1.4 "Barlow Condensed",Arial,sans-serif;color:#64748b;padding:8px 2px}',
+  /* stats */
+  '.wc-statrow{display:flex;gap:7px;margin-top:2px}',
+  '.wc-stat{flex:1;border-radius:12px;padding:7px 4px;text-align:center;background:rgba(8,13,24,.72);border:1px solid rgba(148,163,184,.16)}',
+  '.wc-stat b{display:block;font:900 1.2rem/1 "Barlow Condensed",Arial,sans-serif}',
+  '.wc-stat small{display:block;font:700 .52rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.14em;color:#64748b;margin-top:3px}',
+  '.wc-hint{font:800 .72rem/1.3 "Barlow Condensed",Arial,sans-serif;color:#22d3ee;text-align:center;min-height:1.1em;margin-top:4px}',
+  '.wc-selbar{position:sticky;bottom:8px;z-index:6;margin-top:10px}',
+  /* squad list */
+  '.wc-poschip{flex:none;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:900 .62rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.02em}',
+  '.wc-poschip.GK{background:rgba(250,204,21,.18);color:#fde047;border:1px solid rgba(250,204,21,.4)}',
+  '.wc-poschip.DEF{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.36)}',
+  '.wc-poschip.MID{background:rgba(74,222,128,.14);color:#86efac;border:1px solid rgba(74,222,128,.34)}',
+  '.wc-poschip.FWD{background:rgba(248,113,113,.15);color:#fca5a5;border:1px solid rgba(248,113,113,.36)}',
+  '.wc-plrow{display:flex;align-items:center;gap:9px;padding:6px 9px;border-radius:11px;background:rgba(10,17,32,.72);border:1px solid rgba(148,163,184,.11);margin-bottom:5px}',
+  '.wc-plrow.top{border-color:rgba(250,204,21,.4);background:rgba(30,26,10,.55)}',
+  '.wc-plname{flex:1;min-width:0;font:800 .88rem/1.1 "Barlow Condensed",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.wc-plname i{font-style:normal;color:#64748b;font-size:.8em;margin-left:4px}',
+  '.wc-plbar{flex:none;width:44px;height:5px;border-radius:99px;background:#1e293b;overflow:hidden}',
+  '.wc-plbar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#34d399);border-radius:99px}',
+  '.wc-plov{flex:none;width:26px;text-align:right;font:900 .9rem/1 "Barlow Condensed",Arial,sans-serif;color:#5eead4}',
+  /* result */
+  '.wc-score{display:flex;align-items:center;justify-content:center;gap:9px;margin:4px 0}',
+  '.wc-score .big{font:900 3rem/1 "Barlow Condensed",Arial,sans-serif;font-style:italic;color:#facc15;text-shadow:0 0 26px rgba(250,204,21,.38)}',
+  '.wc-score .tn{flex:1;min-width:0;text-align:center;font:900 .98rem/1.15 "Barlow Condensed",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.wc-ko{margin-top:12px;border-radius:15px;padding:12px 14px;background:linear-gradient(180deg,rgba(127,29,29,.35),rgba(30,8,8,.5));border:1px solid rgba(239,68,68,.4);text-align:center}',
+  '.wc-kolabel{font:900 .62rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.24em;color:#fca5a5}',
+  '.wc-koname{font:900 1.22rem/1.15 "Barlow Condensed",Arial,sans-serif;margin-top:4px;color:#fff}',
+  '.wc-champbox{margin-top:10px;border-radius:18px;padding:16px;text-align:center;background:radial-gradient(circle at 50% 0,rgba(250,204,21,.22),rgba(10,15,28,.95) 70%);border:1px solid rgba(250,204,21,.45)}',
+  '.wc-trophy{font-size:3.4rem;line-height:1;animation:wcTrophy 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 20px rgba(250,204,21,.65))}',
+  '@keyframes wcTrophy{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}',
+  '.wc-ribbon{display:inline-block;margin-top:8px;padding:6px 16px;border-radius:999px;background:linear-gradient(180deg,#fde047,#ca8a04);color:#1a1200;font:900 .78rem/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.16em}',
+  '.wc-strip{display:flex;gap:8px;margin:10px 0}',
+  '.wc-pill{flex:1;border-radius:12px;padding:7px;text-align:center;background:rgba(8,13,24,.7);border:1px solid rgba(148,163,184,.16);font:800 .66rem/1.3 "Barlow Condensed",Arial,sans-serif;color:#cbd5e1}',
+  '.wc-pill b{display:block;font:900 .95rem/1.1 "Barlow Condensed",Arial,sans-serif;color:#fff;margin-bottom:3px}',
+  '.wc-rules{font:700 .75rem/1.4 "Barlow Condensed",Arial,sans-serif;color:#94a3b8;margin:6px 2px 0}',
+  '.wc-badge{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:99px;font:900 .52rem/1.5 "Barlow Condensed",Arial,sans-serif;letter-spacing:.1em;vertical-align:middle}',
+  '.wc-badge.champ{background:rgba(250,204,21,.16);color:#fde047;border:1px solid rgba(250,204,21,.4)}',
+  '.wc-badge.taken{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}',
+  '.wc-badge.out{background:rgba(239,68,68,.14);color:#fca5a5;border:1px solid rgba(239,68,68,.36)}'
+  ].join('\n');
+  document.head.appendChild(s);
+})();
+
+/* ---------- render shell ---------- */
+var seq=0;
+function wcRender(html){
+  CURSCR='match';
+  SCR='wc'+(++seq);
+  app(html);
+  try{scrollTo(0,0)}catch(e){}
+}
+function hearts(n){var s='';for(var i=0;i<3;i++)s+='<i class="wc-h'+(i<n?' on':'')+'"></i>';return s;}
+function heroHTML(active){
+  function card(i){
+    var t=WC.teams[i];
+    return '<div class="wc-pcard'+(i===active?' on':'')+'">'+
+      '<div class="wc-plabel"><span>PLAYER '+(i+1)+'</span>'+hearts(WC.lives[i])+'</div>'+
+      '<div class="wc-pname" style="color:'+PK[i]+'">'+ev(nm(i))+'</div>'+
+      '<div class="wc-pteam">'+(t?('<span style="color:'+PK[i]+'">'+fl(t.c)+'</span> '+ev(t.n)+' '+t.y):'choose a team')+'</div>'+
+    '</div>';
+  }
+  return '<div class="wc-hero"><div class="wc-vs">'+card(0)+'<div style="display:flex;align-items:center;font:900 1rem/1 \'Barlow Condensed\';color:#64748b">VS</div>'+card(1)+'</div></div>';
+}
+function teamState(k){
+  if(WC.out[k])return {off:true,label:'OUT',cls:'out'};
+  if(WC.own[k]!==undefined&&WC.own[k]!==null)return {off:true,label:'P'+(WC.own[k]+1),cls:'taken'};
+  return {off:false};
+}
+function ownerNote(t){
+  var k=teamKey(t),st=teamState(k);
+  if(st.off)return ' <span class="wc-badge '+st.cls+'">'+st.label+'</span>';
+  var champ=WC_CHAMP[+t.y]===t.c;
+  return champ?' <span class="wc-badge champ">★ CHAMPIONS</span>':'';
+}
+
+/* ---------- screen 1: eras ---------- */
+function wcEraScreen(turn){
+  WC.pickTurn=turn;
+  var eras=wcEraList();
+  var rows=eras.map(function(e){
+    var best=0;e.teams.forEach(function(t){var m=maxOvr(t);if(m>best)best=m;});
+    var cf=e.champ?fl(e.champ):'🏆';
+    var host=WC_HOST[e.y]||'';
+    return '<button class="wc-rowcard'+(e.champ?' champ':'')+'" onclick="wcPickEra('+e.y+')">'+
+      '<div class="wc-year"><b>'+e.y+'</b><small>'+(e.y===2026?'PROJECTED':'WORLD CUP')+'</small></div>'+
+      '<div class="wc-flag">'+cf+'</div>'+
+      '<div class="wc-rinfo"><b>'+e.teams.length+' TEAMS'+(e.champ?' <span class="wc-star">★</span>':'')+'</b><small>'+ev(host)+'</small></div>'+
+      '<div class="wc-ovr">'+best+'<small>TOP</small></div>'+
+      '<div class="wc-chev">›</div></button>';
+  }).join('');
+  var html='<div class="dd-screen wc-screen">'+
+    '<div class="wc-top"><button class="dd-btn icon" onclick="wcQuit()">'+ic('Q',18)+'</button>'+
+      '<div style="text-align:center"><div class="wc-round">WORLD CUP • ROUND '+WC.round+'</div><div class="wc-h1">PICK AN ERA</div></div>'+
+      '<div style="width:40px"></div></div>'+
+    heroHTML(turn)+
+    '<div class="text-center" style="font:900 1.05rem/1.2 \'Barlow Condensed\';color:'+PK[turn]+'">'+ev(nm(turn).toUpperCase())+' — CHOOSE A WORLD CUP</div>'+
+    '<div class="wc-rules" style="text-align:center">'+(WC.stage==='era0'?'Every era is a real World Cup. Pick one, then choose any team from it. Lose a match and your team is knocked out — 3 knockouts and you are out of the cup.':'Pick a new era for your next team.')+'</div>'+
+    '<div class="wc-sect"><span>ERAS ('+eras.length+')</span><span>'+WC.pool.length+' TEAMS</span></div>'+
+    rows+
+    '</div>';
+  wcRender(html);
+}
+
+/* ---------- screen 2: teams of an era ---------- */
+function wcTeamsScreen(turn,y){
+  WC.pickTurn=turn;WC.era=y;
+  var teams=wcEraTeams(y);
+  var champ=WC_CHAMP[y];
+  var rows=teams.map(function(t){
+    var k=teamKey(t),st=teamState(k);
+    return '<button class="wc-rowcard'+(st.off?' off':'')+((WC_CHAMP[+t.y]===t.c)?' champ':'')+'" '+(st.off?'disabled':'')+' onclick="wcPickTeam('+turn+',\''+k.replace(/'/g,"\\'")+'\')">'+
+      '<div class="wc-flag">'+fl(t.c)+'</div>'+
+      '<div class="wc-rinfo"><b>'+ev(t.n)+ownerNote(t)+'</b><small>'+t.pl.length+' players • '+ev(t.pl[0]?t.pl[0].n:'')+' + more</small></div>'+
+      '<div class="wc-ovr">'+maxOvr(t)+'<small>TOP</small></div>'+
+      '<div class="wc-chev">›</div></button>';
+  }).join('');
+  var html='<div class="dd-screen wc-screen">'+
+    '<div class="wc-top"><button class="dd-btn icon" onclick="wcBackEra()">'+ic('Q',18)+'</button>'+
+      '<div style="text-align:center"><div class="wc-round">'+(champ?'CHAMPIONS: '+ev((WC.pool.filter(function(t){return +t.y===y&&t.c===champ;})[0]||{n:''}).n):'WORLD CUP '+y)+'</div><div class="wc-h1">'+y+' TEAMS</div></div>'+
+      '<div style="width:40px"></div></div>'+
+    '<div class="wc-sect"><span>'+teams.length+' TEAMS FROM '+y+'</span><span>'+(champ?fl(champ)+' CHAMPIONS':'')+'</span></div>'+
+    rows+
+    '</div>';
+  wcRender(html);
+}
+
+/* ---------- screen 3: squad of a team ---------- */
+function wcSquadScreen(turn,key){
+  WC.pickTurn=turn;
+  var t=WC.pool.filter(function(x){return teamKey(x)===key;})[0];
+  if(!t){wcEraScreen(turn);return;}
+  WC.preview=t;
+  var groups=[['GK','GOALKEEPERS'],['DEF','DEFENDERS'],['MID','MIDFIELDERS'],['FWD','FORWARDS']];
+  var body='';
+  var maxO=0;t.pl.forEach(function(x){if(x.o>maxO)maxO=x.o;});
+  groups.forEach(function(g){
+    var list=t.pl.filter(function(x){return grp(x.p)===g[0];}).sort(function(a,b){return b.o-a.o;});
+    if(!list.length)return;
+    body+='<div class="wc-sect"><span>'+g[1]+' ('+list.length+')</span><span>OVR</span></div>';
+    list.forEach(function(p){
+      body+='<div class="wc-plrow'+(p.o===maxO?' top':'')+'">'+
+        '<span class="wc-poschip '+grp(p.p)+'">'+p.p+'</span>'+
+        '<span class="wc-plname">'+ev(p.n)+(p.o===maxO?' <i>TOP</i>':'')+'</span>'+
+        '<span class="wc-plbar"><i style="width:'+p.o+'%"></i></span>'+
+        '<span class="wc-plov">'+p.o+'</span></div>';
+    });
+  });
+  var champ=WC_CHAMP[+t.y]===t.c;
+  var html='<div class="dd-screen wc-screen">'+
+    '<div class="wc-top"><button class="dd-btn icon" onclick="wcBackTeams()">'+ic('Q',18)+'</button>'+
+      '<div style="text-align:center"><div class="wc-round">'+t.y+' SQUAD</div><div class="wc-h1" style="font-size:1.6rem">'+ev(t.n.toUpperCase())+'</div></div>'+
+      '<div style="width:40px"></div></div>'+
+    '<div class="wc-hero" style="margin-bottom:6px"><div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1">'+
+      '<div class="wc-flag" style="width:54px;height:36px;font-size:26px">'+fl(t.c)+'</div>'+
+      '<div style="flex:1;min-width:0"><div style="font:900 1.3rem/1.1 \'Barlow Condensed\'">'+ev(t.n)+' '+t.y+(champ?' <span class="wc-star">★</span>':'')+'</div>'+
+      '<div class="wc-rules">'+t.pl.length+' players • TOP '+maxO+' OVR</div></div>'+
+      '<div class="wc-ovr" style="color:#facc15">'+maxO+'<small>BEST</small></div></div></div>'+
+    body+
+    '<div class="wc-selbar"><button class="dd-btn primary wide dd-shine" style="font-size:1.35rem" onclick="wcUseTeam()">ARRANGE THE XI ▸</button></div>'+
+    '</div>';
+  wcRender(html);
+}
+
+/* ---------- screen 4: XI + pitch ---------- */
+function wcSetupScreen(turn){
+  WC.setupTurn=turn;
+  wcLineup(turn);
+  var t=WC.teams[turn];
+  var rows=formRows(WC.form[turn]);
+  var slots=rows.flat();
+  var lu=WC.lineup[turn]||[];
+  var bench=wcBench(turn);
+  var str=wcStrength(turn);
+  var idx=0;
+  var pitchRows=rows.map(function(row){
+    return '<div class="wcp-row">'+row.map(function(pos){
+      var i=idx++;var p=lu[i];
+      if(!p){
+        return '<div class="wcp-tok empty" onclick="wcTapSlot('+i+')"><div class="wcp-face"><b>'+pos+'</b></div></div>';
+      }
+      var exact=(p.p===pos)||((AC[pos]||[pos]).indexOf(p.p)>=0);
+      var e=wcEff(p,pos);
+      var sel=(WC.sel===p.id);
+      return '<div class="wcp-tok'+(sel?' sel':'')+(exact?'':' off')+'" style="--kc:'+PK[turn]+'" onclick="wcTapSlot('+i+')">'+
+        '<div class="wcp-face"><b>'+e+'</b><em>'+pos+'</em>'+(exact?'':'<span class="wc-bad">!</span>')+'</div>'+
+        '<div class="wcp-nm">'+ev(sn(p.n))+'</div></div>';
+    }).join('')+'</div>';
+  }).join('');
+  var forms=FORM_LIST.map(function(f){
+    var rows=FM[f].slice(0,FM[f].length-1);
+    var mini=rows.map(function(r){return '<span>'+r.map(function(){return '<i></i>';}).join('')+'</span>';}).join('');
+    return '<button class="wc-fcard'+(WC.form[turn]===f?' on':'')+'" onclick="wcSetForm(\''+f+'\')"><span class="wc-fmini">'+mini+'</span><b>'+f+'</b></button>';
+  }).join('');
+  var benchHTML=bench.length?bench.map(function(x){
+    return '<button class="wc-bcard'+(WC.sel===x.id?' on':'')+'" onclick="wcTapBench(\''+x.id+'\')">'+
+      '<span class="wc-bface" style="border-color:'+PK[turn]+'">'+x.o+'</span>'+
+      '<span><b>'+ev(sn(x.n))+'</b><small>'+x.p+'</small></span></button>';
+  }).join(''):'<div class="wc-nosub">Full squad on the pitch — no substitutes left.</div>';
+  var selHint='';
+  if(WC.sel){
+    var allp=(t.pl||[]).filter(function(x){return x.id===WC.sel;})[0];
+    selHint='Selected '+ev(allp?allp.n:'')+' — tap a pitch position';
+  } else if(bench.length){
+    selHint='Tap a player (pitch or bench), then tap another to swap';
+  }
+  var html='<div class="dd-screen wc-screen">'+
+    '<div class="wc-top"><button class="dd-btn icon" onclick="wcSetupBack()">'+ic('Q',18)+'</button>'+
+      '<div style="text-align:center"><div class="wc-round">ROUND '+WC.round+' • SET YOUR XI</div><div class="wc-h1" style="font-size:1.55rem">'+ev(t.n.toUpperCase())+' <span style="font-size:.75em">'+t.y+'</span></div></div>'+
+      '<button class="dd-btn icon" onclick="wcAuto()" title="Auto XI">'+ic('R',18)+'</button></div>'+
+    '<div class="wc-plabel" style="justify-content:center;color:'+PK[turn]+';font-size:.68rem;letter-spacing:.24em">'+ev(nm(turn).toUpperCase())+'\u2019S SQUAD • '+t.pl.length+' PLAYERS</div>'+
+    '<div class="wc-statrow">'+
+      '<div class="wc-stat"><b style="color:#f87171">'+str.atk+'</b><small>ATK</small></div>'+
+      '<div class="wc-stat"><b style="color:#facc15">'+str.mid+'</b><small>MID</small></div>'+
+      '<div class="wc-stat"><b style="color:#38bdf8">'+str.def+'</b><small>DEF</small></div>'+
+      '<div class="wc-stat"><b style="color:#5eead4">'+str.ovr+'</b><small>OVR</small></div>'+
+    '</div>'+
+    '<div class="wc-sect"><span>FORMATION</span><span><b>'+WC.form[turn]+'</b></span></div>'+
+    '<div class="wc-fspin"><button class="wc-arrow" onclick="wcSpinForm(-1)">‹</button><div class="wc-fscroll" id="wfspin">'+forms+'</div><button class="wc-arrow" onclick="wcSpinForm(1)">›</button></div>'+
+    '<div class="wcp">'+
+      '<div class="wcp-fw"></div>'+
+      '<div class="wcp-ln wcp-half"></div>'+
+      '<div class="wcp-ln wcp-circle"></div>'+
+      '<div class="wcp-ln wcp-dot"></div>'+
+      '<div class="wcp-ln wcp-box top"></div>'+
+      '<div class="wcp-ln wcp-box bot"></div>'+
+      '<div class="wc-flag wcp-cflag">'+fl(t.c)+'</div>'+
+      '<div class="wcp-rows">'+pitchRows+'</div>'+
+    '</div>'+
+    '<div class="wc-hint">'+selHint+'</div>'+
+    '<div class="wc-sect"><span>SUBSTITUTES ('+bench.length+')</span><span>tap then place</span></div>'+
+    '<div class="wc-bench">'+benchHTML+'</div>'+
+    '<div class="wc-selbar"><button class="dd-btn primary wide dd-shine" style="font-size:1.4rem;letter-spacing:.05em" onclick="wcConfirm()">'+(WC.stage==='setupR'?'START MATCH':'CONFIRM XI')+'</button></div>'+
+    '</div>';
+  wcRender(html);
+  setTimeout(wcCenterForm,40);
+}
+
+/* ---------- screen 5: result ---------- */
+function wcResultScreen(w,LM){
+  WC.stage='result';WC.lastW=w;WC.lastLoser=1-w;
+  var loser=1-w,over=WC.lives[loser]<=0;
+  var lm=LM||WC.lastLM;
+  var sc=lm&&lm.sc?lm.sc:['0','0'];
+  var pens=lm&&lm.psc?lm.psc:null;
+  var html='<div class="dd-screen wc-screen">'+
+    '<div class="wc-top"><button class="dd-btn icon" onclick="wcQuit()">'+ic('Q',18)+'</button>'+
+      '<div style="text-align:center"><div class="wc-round">MATCH RESULT • ROUND '+WC.round+'</div><div class="wc-h1">FULL TIME</div></div>'+
+      '<div style="width:40px"></div></div>'+
+    '<div class="wc-score">'+
+      '<div class="tn" style="color:'+PK[0]+'">'+ev(wcTeamLabel(0))+'</div>'+
+      '<div class="big">'+sc[0]+' - '+sc[1]+'</div>'+
+      '<div class="tn" style="color:'+PK[1]+'">'+ev(wcTeamLabel(1))+'</div>'+
+    '</div>'+
+    (pens?'<div class="text-center" style="font:800 .78rem \'Barlow Condensed\';color:#94a3b8">PENALTIES '+pens[0]+' - '+pens[1]+'</div>':'')+
+    '<div class="text-center" style="font:900 1.3rem/1.2 \'Barlow Condensed\';color:'+PK[w]+';margin-top:4px">'+ev(nm(w).toUpperCase())+' WINS</div>'+
+    scorersHTML(lm)+
+    (!over?'<div class="wc-ko"><div class="wc-kolabel">KNOCKED OUT</div><div class="wc-koname" style="color:#fca5a5">'+ev(wcTeamLabel(loser))+'</div><div class="wc-rules" style="text-align:center;margin-top:3px">'+ev(nm(loser))+' must pick a new era team.</div></div>':'')+
+    '<div class="wc-strip">'+
+      '<div class="wc-pill" style="border-color:'+PK[0]+'55"><b style="color:'+PK[0]+'">'+ev(nm(0))+'</b>'+hearts(WC.lives[0])+'</div>'+
+      '<div class="wc-pill" style="border-color:'+PK[1]+'55"><b style="color:'+PK[1]+'">'+ev(nm(1))+'</b>'+hearts(WC.lives[1])+'</div>'+
+    '</div>'+
+    (over?'<div class="wc-champbox"><div class="wc-trophy">🏆</div><div class="wc-ribbon">WORLD CUP WINNER</div><div class="wc-koname" style="font-size:1.55rem;margin-top:10px;color:'+PK[w]+'">'+ev(nm(w).toUpperCase())+'</div></div>':'')+
+    '<button class="dd-btn primary wide dd-shine" style="font-size:1.3rem;margin-top:10px" onclick="'+(over?'wcChampion('+w+')':'wcNextPick()')+'">'+(over?'LIFT THE TROPHY 🏆':'PICK NEW ERA ▸')+'</button>'+
+    (over?'<button class="dd-btn ghost wide" style="margin-top:8px" onclick="wcStart()">NEW TOURNAMENT</button>':'')+
+    '<button class="dd-btn ghost wide" style="margin-top:8px" onclick="wcQuit()">HOME</button>'+
+    '</div>';
+  wcRender(html);
+  try{if(!over)confetti(PK[w],30)}catch(e){}
+}
+function scorersHTML(lm){
+  try{
+    if(!lm||!lm.ev)return '';
+    var col=function(q){
+      var m={};lm.ev.filter(function(e){return e.k==='goal'&&e.t===q;}).forEach(function(e){(m[e.p]=m[e.p]||[]).push(e.m+"'"+(e.dbl?'×2':''));});
+      var k=Object.keys(m);
+      return k.length?k.map(function(n){return '<div style="font:700 .78rem/1.5 \'Barlow Condensed\';color:#cbd5e1">⚽ '+ev(n)+' <span style="color:#64748b">'+m[n].join(' ')+'</span></div>';}).join(''):'';
+    };
+    var a=col(0),b=col(1);
+    if(!a&&!b)return '';
+    return '<div style="display:flex;gap:10px;margin-top:8px;border-radius:13px;padding:9px 11px;background:rgba(8,13,24,.6);border:1px solid rgba(148,163,184,.14)"><div style="flex:1;text-align:left">'+a+'</div><div style="flex:1;text-align:right">'+b+'</div></div>';
+  }catch(e){return '';}
+}
+
+/* ---------- screen 6: champion ---------- */
+function wcChampion(w){
+  WC.stage='champion';
+  var html='<div class="dd-screen wc-screen">'+
+    '<div class="wc-top"><button class="dd-btn icon" onclick="wcQuit()">'+ic('Q',18)+'</button><div style="text-align:center"><div class="wc-round">TOURNAMENT COMPLETE</div><div class="wc-h1">CHAMPIONS</div></div><div style="width:40px"></div></div>'+
+    '<div class="wc-champbox" style="margin-top:16px;padding:26px 16px">'+
+      '<div class="wc-trophy" style="font-size:5rem">🏆</div>'+
+      '<div class="wc-ribbon" style="margin-top:14px">WORLD CUP WINNER</div>'+
+      '<div style="font:900 2.2rem/1.1 \'Barlow Condensed\';font-style:italic;margin-top:14px;color:'+PK[w]+'">'+ev(nm(w).toUpperCase())+'</div>'+
+      '<div style="font:800 .98rem/1.2 \'Barlow Condensed\';color:#cbd5e1;margin-top:4px">'+ev(wcTeamLabel(w))+'</div>'+
+      '<div style="margin-top:12px;display:flex;gap:6px;justify-content:center">'+hearts(WC.lives[w])+'</div>'+
+      '<div class="wc-rules" style="text-align:center;margin-top:10px">Knocked out all 3 rival teams to lift the cup.</div>'+
+    '</div>'+
+    '<button class="dd-btn primary wide dd-shine" style="font-size:1.45rem;margin-top:16px" onclick="wcStart()">PLAY AGAIN</button>'+
+    '<button class="dd-btn ghost wide" style="margin-top:8px" onclick="wcQuit()">HOME</button>'+
+    '</div>';
+  wcRender(html);
+  try{confetti('#facc15',140);sfx('sold')}catch(e){}
+}
+
+/* ---------- actions ---------- */
+window.wcPickEra=function(y){if(!WC)return;try{sfx('bid')}catch(e){}wcTeamsScreen(WC.pickTurn,y);};
+window.wcBackEra=function(){if(!WC)return;wcEraScreen(WC.pickTurn);};
+window.wcBackTeams=function(){if(!WC)return;wcTeamsScreen(WC.pickTurn,WC.era);};
+window.wcPickTeam=function(turn,key){
+  if(!WC)return;
+  var t=WC.pool.filter(function(x){return teamKey(x)===key;})[0];
+  if(!t)return;
+  var st=teamState(key);
+  if(st.off){try{toast(st.label==='OUT'?'That team was knocked out':'That team is already taken');}catch(e){}return;}
+  try{sfx('bid')}catch(e){}
+  wcSquadScreen(turn,key);
+};
+window.wcUseTeam=function(){
+  if(!WC||!WC.preview)return;
+  var turn=WC.pickTurn,t=WC.preview,k=teamKey(t);
+  if(WC.teams[turn]&&teamKey(WC.teams[turn])!==k)delete WC.own[teamKey(WC.teams[turn])];
+  WC.teams[turn]=t;
+  WC.own[k]=turn;
+  WC.lineup[turn]=null;WC.lineupForm[turn]='';WC.sel=null;
+  try{sfx('pick')}catch(e){}
+  if(WC.stage==='era0'){WC.stage='era1';wcEraScreen(1);}
+  else if(WC.stage==='era1'){WC.stage='setup0';wcSetupScreen(0);}
+  else{WC.stage='setupR';wcSetupScreen(turn);}
+};
+window.wcSetForm=function(f){
+  if(!WC)return;
+  WC.form[WC.setupTurn]=f;WC.sel=null;wcAutoFill(WC.setupTurn);wcSetupScreen(WC.setupTurn);
+};
+function wcCenterForm(){
+  try{
+    var box=document.getElementById('wfspin');if(!box)return;
+    var el=box.querySelector('.wc-fcard.on');if(!el)return;
+    box.scrollLeft=el.offsetLeft-(box.clientWidth-el.offsetWidth)/2;
+  }catch(e){}
+}
+window.wcSpinForm=function(dir){
+  if(!WC)return;
+  var i=FORM_LIST.indexOf(WC.form[WC.setupTurn]);
+  if(i<0)i=0;
+  var n=(i+dir+FORM_LIST.length)%FORM_LIST.length;
+  WC.form[WC.setupTurn]=FORM_LIST[n];
+  WC.sel=null;wcAutoFill(WC.setupTurn);wcSetupScreen(WC.setupTurn);
+};
+window.wcAuto=function(){if(!WC)return;WC.sel=null;wcAutoFill(WC.setupTurn);wcSetupScreen(WC.setupTurn);try{toast('Best XI picked');}catch(e){}};
+window.wcTapBench=function(id){if(!WC)return;WC.sel=(WC.sel===id?null:id);wcSetupScreen(WC.setupTurn);};
+window.wcTapSlot=function(i){
+  if(!WC)return;var turn=WC.setupTurn;var lu=WC.lineup[turn];
+  if(!lu)return;
+  if(!WC.sel){
+    if(lu[i]){WC.sel=lu[i].id;try{sfx('bid')}catch(e){}wcSetupScreen(turn);}
+    return;
+  }
+  var selId=WC.sel,selIdx=-1;
+  for(var x=0;x<lu.length;x++){if(lu[x]&&lu[x].id===selId){selIdx=x;break;}}
+  if(selIdx>=0){
+    var tmp=lu[i];lu[i]=lu[selIdx];lu[selIdx]=tmp;
+    WC.sel=null;try{sfx('pick')}catch(e){}wcSetupScreen(turn);return;
+  }
+  var t=WC.teams[turn];
+  var bp=(t.pl||[]).filter(function(z){return z.id===selId;})[0];
+  if(!bp){WC.sel=null;wcSetupScreen(turn);return;}
+  lu[i]=bp;              /* displaced player drops back to the bench */
+  WC.sel=null;try{sfx('pick')}catch(e){}wcSetupScreen(turn);
+};
+window.wcConfirm=function(){
+  if(!WC)return;
+  var turn=WC.setupTurn;
+  var lu=(WC.lineup[turn]||[]);
+  if(lu.filter(Boolean).length<11){try{toast('Fill all 11 positions first');}catch(e){}return;}
+  try{sfx('pick')}catch(e){}
+  if(WC.stage==='setup0'){WC.stage='setup1';WC.sel=null;wcSetupScreen(1);}
+  else if(WC.stage==='setup1'){WC.sel=null;wcStartMatch();}
+  else{WC.round++;WC.sel=null;wcStartMatch();}
+};
+window.wcNextPick=function(){
+  if(!WC)return;
+  WC.stage='eraR';WC.pickTurn=WC.lastLoser;
+  wcEraScreen(WC.lastLoser);
+};
+window.wcChampion=function(w){wcChampion(w);};
+window.wcQuit=function(){
+  var ok=true;
+  try{if(WC&&WC.stage!=='champion'&&WC.stage!=='result')ok=confirm('Leave the World Cup? Your tournament progress will be lost.');}catch(e){}
+  if(!ok)return;
+  try{WC=null;home()}catch(e){}
+};
+window.wcStart=function(){startWorldCup();};
+window.wcSetupBack=function(){
+  if(!WC)return home();
+  var turn=WC.setupTurn;
+  if(WC.stage==='setup0'){
+    if(WC.teams[0]){delete WC.own[teamKey(WC.teams[0])];WC.teams[0]=null;}
+    WC.stage='era0';wcEraScreen(0);
+  }
+  else if(WC.stage==='setup1'){WC.stage='setup0';wcSetupScreen(0);}
+  else if(WC.stage==='setupR'){
+    if(WC.teams[turn]){delete WC.own[teamKey(WC.teams[turn])];WC.teams[turn]=null;}
+    WC.stage='eraR';wcEraScreen(turn);
+  }
+  else home();
+};
+
+/* ---------- match ---------- */
+function wcStartMatch(){
+  if(!WC||!WC.teams[0]||!WC.teams[1])return;
+  var l0=wcEffLineup(0),l1=wcEffLineup(1);
+  if(l0.filter(Boolean).length<11||l1.filter(Boolean).length<11){try{toast('Both squads need 11 players');}catch(e){}return;}
+  WC.stage='match';
+  g={mode:'WCUP',n:[wcTeamLabel(0),wcTeamLabel(1)],f:[WC.form[0],WC.form[1]],t:0,r:1,
+    L:[l0,l1],lock:[new Set(),new Set()],rr:[0,0],cur:null,sel:null,used:new Set(),un:new Set(),tkBy:{},
+    busy:false,v:0,sh:1,tab:'ALL',q:'',budget:[900,900],spent:[0,0],era:null,revealed:{},picks:[],
+    swaps:[0,0],series:{wins:[0,0],game:1},bo3:false,timeouts:0,packNo:0,daily:null,events:[],
+    simBusy:false,simFinished:false,_baseMode:'ALL',wcup:true,wcRound:WC.round};
+  try{if(g.timer)clearInterval(g.timer);if(g.simTimer)clearTimeout(g.simTimer);if(g.penRaf)cancelAnimationFrame(g.penRaf);}catch(e){}
+  navPush('match');
+  sim();
+}
+
+/* ---------- matchDone divert ---------- */
+function wcMatchFinish(w,stt){
+  g.simBusy=false;g.penPending=null;
+  if(g.simTimer)clearTimeout(g.simTimer);
+  if(g.penRaf)cancelAnimationFrame(g.penRaf);
+  var LM=null;try{LM=buildMatch(w,stt)}catch(e){}
+  g.lastMatch=LM;WC.lastLM=LM;
+  var loser=1-w;
+  WC.lives[loser]=Math.max(0,WC.lives[loser]-1);
+  WC.lastW=w;WC.lastLoser=loser;
+  var lk=teamKey(WC.teams[loser]);
+  if(lk){WC.out[lk]=1;delete WC.own[lk];}
+  WC.history.push({w:w,loser:loser,teamW:wcTeamLabel(w),teamL:wcTeamLabel(loser),sc:stt&&stt.sc?stt.sc.slice():null});
+  try{var pr=profLoad();pr.coins=(pr.coins||0)+(w>=0?10:2);profSave(pr);}catch(e){}
+  setTimeout(function(){wcResultScreen(w,LM);},420);
+}
+var _wcMatchDone=matchDone;
+matchDone=function(w,stt){
+  if(g&&g.mode==='WCUP'){wcMatchFinish(w,stt);return;}
+  return _wcMatchDone.apply(this,arguments);
+};
+/* World Cup shootouts are resolved instantly, no manual minigame */
+var _wcPens=pens;
+pens=function(){
+  if(g&&g.mode==='WCUP'){wcQuickPens();return;}
+  return _wcPens.apply(this,arguments);
+};
+function wcQuickPens(){
+  var P=g.penPending||{};
+  var a=tot(0),b=tot(1);
+  var p0=Math.max(.25,Math.min(.75,0.5+(a-b)/50));
+  var w=(Math.random()<p0)?0:1;
+  var base=3+Math.floor(Math.random()*2);
+  var psc=(w===0)?[base+1,base]:[base,base+1];
+  var stt={sc:(P.sc||[0,0]).slice(),shots:P.shots||[0,0],onT:P.onT||[0,0],xg:P.xg||[0,0],poss:P.poss||[50,50],M:P.M,pens:true,psc:psc,perfect:false};
+  try{sfx('sold')}catch(e){}
+  /* level after 90: shootout is simulated instantly, then the result screen opens */
+  try{toast('PENALTIES '+psc[0]+' - '+psc[1]+' · '+nm(w).toUpperCase()+' WIN');}catch(e){}
+  setTimeout(function(){wcMatchFinish(w,stt);},650);
+}
+
+/* ---------- mode wiring ---------- */
+Object.assign(MODES,{
+  WCUP:{name:'WORLD CUP',icon:'W',desc:'Every World Cup era, every squad. Pick a team, set your XI, survive 3 knockouts and lift the cup.',diff:'LEGEND',tag:'NEW'}
+});
+
+function startWorldCup(){
+  wcReset();
+  try{sfx('bid')}catch(e){}
+  WC.stage='era0';
+  wcEraScreen(0);
+}
+var _wcPlay=play;
+play=function(){
+  try{if(st&&st.mode==='WCUP')return startWorldCup();}catch(e){}
+  return _wcPlay.apply(this,arguments);
+};
+var _wcModes=modes;
+modes=function(){
+  var r=_wcModes.apply(this,arguments);
+  try{
+    var grid=document.querySelector('.mode-grid');
+    if(grid){
+      var cards=[].slice.call(grid.children),mine=null;
+      cards.forEach(function(c){var oc=c.getAttribute('onclick')||'';if(oc.indexOf("'WCUP'")>=0)mine=c;});
+      if(mine)grid.insertBefore(mine,grid.firstChild);
+    }
+  }catch(e){}
+  return r;
+};
+window.wcState=function(){return WC;};
+var _wcHome=home;
+home=function(){
+  try{if(WC&&WC.stage==='champion')WC=null;if(g&&g.wcup){g.wcup=false;}}catch(e){}
+  return _wcHome.apply(this,arguments);
+};
+
+})();
+
 </script></body></html>
